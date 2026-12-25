@@ -180,7 +180,7 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;b
  </div>
  <div class="card"><h2>خلاصه نتایج</h2><div id="sumBox"></div></div>
  <div class="card"><h2>جدول نتایج</h2><div class="scroll" id="resTable"></div>
-  <div class="muted" style="margin-top:6px">Vp، Vs بر حسب m/s؛ G، E، K بر حسب MPa؛ ρ بر حسب gr/cm³. «سهم%» = سهم زمان رسید بازه در Vs30. خانه‌ی قرمز = خطا. ΔTp و ΔTs = برداشت نهایی منهای برداشت خودکار در عمق پایین بازه (ms)؛ خانه‌ی زرد = تغییر دستی.</div></div>
+  <div class="muted" style="margin-top:6px">Vp، Vs بر حسب m/s؛ G، E، K بر حسب MPa؛ ρ بر حسب gr/cm³. «سهم%» = سهم زمان رسید بازه در Vs30. خانه‌ی قرمز = خطا. «اصلاح Tp/Ts» = برداشت نهایی منهای برداشت خودکار در عمق پایین بازه (ms)؛ خانه‌ی زرد = تغییر دستی. توجه: Vp و Vs همیشه از اختلاف زمان دو عمق متوالی (ΔTp و ΔTs بازه) محاسبه می‌شوند و از برداشت نهایی شما استفاده می‌کنند؛ ستون «اصلاح» فقط برای مقایسه با خودکار است.</div></div>
  <div class="card" id="remCard"><h2>راهکار رفع خطاها</h2><div id="remBox"></div></div>
 </section>
 
@@ -201,6 +201,7 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;b
  </div>
  <div class="card"><h2>زمان‌های مورد انتظار و مقایسه</h2><div class="scroll" id="c_table"></div>
   <div class="muted" style="margin-top:6px">مورد انتظار = LR ÷ Vs مرجع (سرعت مستقیم، فرض زمین یکنواخت طبق Note 8 استاندارد). بازه = سرعت ±تولرانس (حداقل ±۱ ms برای عمق‌های کم). «سریع‌تر» یعنی موج زودتر از بازه رسیده، «کندتر» یعنی دیرتر.</div></div>
+ <div class="card" id="homCard"><h2>همسان‌سازی با مطالعات پیشین (فقط برای کاربر)</h2><div class="note">این بخش فقط نشان می‌دهد برای قرار گرفتن در بازه‌ی مطالعات قبلی، هر برداشت چقدر باید جابه‌جا شود. هیچ برداشتی تغییر نمی‌کند و Vs30 «همسان‌شده» فرضی است و وارد گزارش نهایی نمی‌شود. جابه‌جایی کوچک (تا ۲ ms) در حد خطای برداشت است؛ جابه‌جایی بزرگ‌تر با خطای برداشت توضیح داده نمی‌شود.</div><div class="btns"><button class="b alt" id="homBtn">نمایش / پنهان‌کردن همسان‌سازی</button></div><div id="homBox" style="display:none;margin-top:8px"></div></div>
  <div class="card" style="padding:6px"><canvas id="c_chart" style="aspect-ratio:3/4"></canvas></div>
  <div class="btns"><button class="b" id="c_pdf">گزارش کنترل (PDF)</button><button class="b alt" id="c_img">ذخیره نمودار کنترل</button></div>
 </section>
@@ -221,12 +222,14 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;b
  </div>
  <div class="card"><h2>خروجی‌ها</h2>
   <div class="btns">
+   <button class="b" id="btnResPdf">جدول نتایج کامل (PDF)</button>
+   <button class="b" id="btnResPng">جدول نتایج کامل (تصویر)</button>
    <button class="b" id="btnXlsx">خروجی اکسل (xlsx)</button>
    <button class="b alt" id="btnCsvPicks">زمان‌ها برای فایل محاسبات (CSV)</button>
-   <button class="b alt" id="btnPdf">گزارش PDF (چاپ / ذخیره)</button>
+   <button class="b alt" id="btnPdf">گزارش کامل PDF (نتایج + نمودار + QC)</button>
   </div>
   <div class="muted" style="margin-top:8px">فایل اکسل شامل برگه‌های «Picks»، «Results»، «Control_info_only» (کنترل، فقط اطلاع‌رسانی) و «Calc_sample» (ریز محاسبات بازه انتخاب‌شده) است. برای فایل محاسبات قبلی (DownHole_Vs301)، ستون‌های Tp و Ts در CSV را در سلول‌های M و N وارد کنید.
-  برای PDF در پنجره چاپ گزینه «Save as PDF / ذخیره در Files» را انتخاب کنید.</div>
+  همه‌ی PDFها مستقیم ساخته می‌شوند و با منوی اشتراک‌گذاری گوشی (ذخیره در Files و ...) ارسال می‌شوند.</div>
  </div>
 </section>
 </main>
@@ -256,9 +259,19 @@ function download(name,blob){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
+function readyBox(name,blob){
+  let m=document.getElementById('rdy');if(m)m.remove();
+  m=document.createElement('div');m.id='rdy';m.className='modal on';m.innerHTML=`<div class="box"><div style="margin-bottom:12px">فایل آماده شد: <b dir="ltr">${esc(name)}</b></div><div class="btns"><button class="b" id="rdyGo">ذخیره / ارسال</button><button class="b alt" id="rdyNo">بستن</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#rdyNo').onclick=()=>m.remove();
+  m.querySelector('#rdyGo').onclick=()=>{const f=new File([blob],name,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).then(()=>m.remove()).catch(e=>{if(!e||e.name!=='AbortError')download(name,blob)});
+    else{download(name,blob);m.remove()}};
+}
 async function shareOrDownload(name,blob){
   try{const f=new File([blob],name,{type:blob.type});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}
+  catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){readyBox(name,blob);return}}
   download(name,blob);
 }
 
@@ -497,7 +510,9 @@ function renderPick(){
   }
   renderSum();
 }
-function pkv(z,h,src){if(src==='auto'&&S.traces[key(z,h)])return (S.auto[z]||{})[h];return (S.picks[z]||{})[h]}
+let HOM={};
+function pkv(z,h,src){if(src==='hom'){const o=HOM[z];if(o)return h==='V'?o.V:o.S}
+  if(src==='auto'&&S.traces[key(z,h)])return (S.auto[z]||{})[h];return (S.picks[z]||{})[h]}
 function tsOf(z,src){const v=['R','L'].map(h=>pkv(z,h,src)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null}
 function renderSum(){
   if(curZ==null)return;
@@ -661,7 +676,7 @@ function renderRes(){
     let dc='';if(hasAuto){const a=r.ext?null:dlt(pkv(r.z1,'V','auto'),pkv(r.z1,'V')),b=r.ext?null:dlt(tsOf(r.z1,'auto'),tsOf(r.z1));
       const dd=v=>`<td ${v!=null&&Math.abs(v)>0.05?'class="chg"':''}>${v==null?'—':(v>0?'+':'')+v.toFixed(1)}</td>`;dc=dd(a)+dd(b)}
     return `<tr ${r.ext?'style="color:#7a8a90;font-style:italic"':''}><td>${r.z0}-${r.z1}</td><td>${num(R.tp[i],2)}</td><td>${num(R.ts[i],2)}</td>${dc}${c(r.Vp,0)}${c(r.Vs,0)}<td>${r.rho}</td>${c(r.nu,2)}${c(r.G,0)}${c(r.E,0)}${c(r.K,0)}<td>${r.pT!=null?r.pT.toFixed(1):'—'}</td><td>${r.ext?'فرضی':r.ok?'✓':r.flag.join(' ')}</td></tr>`}).join('');
-  $('#resTable').innerHTML=`<table><thead><tr><th>عمق</th><th>Tp</th><th>Ts</th>${hasAuto?'<th>ΔTp</th><th>ΔTs</th>':''}<th>Vp</th><th>Vs</th><th>ρ</th><th>ν</th><th>G</th><th>E</th><th>K</th><th>سهم%</th><th>QC</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('#resTable').innerHTML=`<table><thead><tr><th>عمق</th><th>Tp</th><th>Ts</th>${hasAuto?'<th>اصلاح Tp</th><th>اصلاح Ts</th>':''}<th>Vp</th><th>Vs</th><th>ρ</th><th>ν</th><th>G</th><th>E</th><th>K</th><th>سهم%</th><th>QC</th></tr></thead><tbody>${rows}</tbody></table>`;
   const rm=R.iv.map((r,i)=>(!r.ok&&!r.ext)?`<div class="rem">${remedyHtml(r,i,R)}</div>`:'').join('');
   $('#remCard').style.display='block';
   $('#remBox').innerHTML=rm?rm+'<div class="muted">اصلاح فقط وقتی قابل دفاع است که روی ردلرزه دلیل فنی داشته باشد؛ هر تغییر در ستون Δ جدول نمایش داده می‌شود.</div>':'<span class="tag ok">هیچ بازه‌ی مشکوکی وجود ندارد.</span>';
@@ -745,8 +760,89 @@ function drawQCA4(cv,page){
 }
 function renderQC(){qcPage=Math.min(qcPage,qcPages()-1);drawQCA4($('#qcCanvas'),qcPage);$('#qcPg').textContent=fa(qcPage+1)+' / '+fa(qcPages())}
 function qcDataUrls(){const o=[];for(let p=0;p<qcPages();p++){const cv=document.createElement('canvas');drawQCA4(cv,p);o.push(cv.toDataURL('image/jpeg',.88))}return o}
+
+
+/* ===================== canvas document + PDF writer (no print dialog) ===================== */
+class Doc{
+  constructor(){this.W=1240;this.H=1754;this.m=70;this.pages=[];this.np()}
+  np(){const cv=document.createElement('canvas');cv.width=this.W;cv.height=this.H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,this.W,this.H);g.direction='rtl';this.cv=cv;this.g=g;this.y=this.m;this.pages.push(cv)}
+  need(h){if(this.y+h>this.H-this.m)this.np()}
+  gap(h){this.y+=h}
+  text(t,o={}){const sz=o.size||24,lh=Math.round(sz*(o.lh||1.55)),g=this.g,w=this.W-2*this.m;
+    g.font=(o.bold?'bold ':'')+sz+'px sans-serif';g.fillStyle=o.color||'#111';g.direction=o.ltr?'ltr':'rtl';
+    const words=String(t).split(/\s+/),lines=[];let cur='';
+    for(const wd of words){const tr=cur?cur+' '+wd:wd;if(cur&&g.measureText(tr).width>w){lines.push(cur);cur=wd}else cur=tr}
+    if(cur)lines.push(cur);
+    for(const ln of lines){this.need(lh);const g2=this.g;g2.font=(o.bold?'bold ':'')+sz+'px sans-serif';g2.fillStyle=o.color||'#111';g2.direction=o.ltr?'ltr':'rtl';
+      const al=o.align||'right';g2.textAlign=al;g2.fillText(ln,al==='center'?this.W/2:al==='left'?this.m:this.W-this.m,this.y+sz);this.y+=lh}
+    this.y+=o.gap||0}
+  h2(t){this.gap(8);this.need(60);this.text(t,{size:27,bold:true,color:'#0f5c6e'});this.g.strokeStyle='#9bb';this.g.lineWidth=2;this.g.beginPath();this.g.moveTo(this.m,this.y);this.g.lineTo(this.W-this.m,this.y);this.g.stroke();this.gap(8)}
+  // rows: array of arrays of strings; opt.w: relative widths; opt.bad: fn(r,c)->bool; opt.hl: fn(r)->bool; opt.head: bool
+  table(head,rows,o={}){const n=(head||rows[0]).length,w=this.W-2*this.m,sz=o.size||21,rh=Math.round(sz*(o.k||1.9));
+    const rel=o.w||Array(n).fill(1),tot=rel.reduce((a,b)=>a+b),cw=rel.map(v=>v/tot*w);
+    const row=(cells,isH,ri)=>{this.need(rh);const g=this.g;let x=this.W-this.m;
+      cells.forEach((c,ci)=>{const wd=cw[ci];x-=wd;
+        const bad=!isH&&o.bad&&o.bad(ri,ci),hl=!isH&&o.hl&&o.hl(ri);
+        g.fillStyle=isH?'#dfeef2':bad?'#fbdcdc':hl?'#fff3cd':(o.fill&&o.fill(ri,ci))||'#fff';g.fillRect(x,this.y,wd,rh);
+        g.strokeStyle='#aab';g.lineWidth=1;g.strokeRect(x,this.y,wd,rh);
+        g.fillStyle='#111';g.font=((isH||(o.boldCol&&o.boldCol(ci)))?'bold ':'')+sz+'px sans-serif';g.textAlign='center';g.direction='ltr';
+        let t=String(c==null?'':c);while(t.length>1&&g.measureText(t).width>wd-6)t=t.slice(0,-1);
+        if(/[\u0600-\u06FF]/.test(t))g.direction='rtl';g.fillText(t,x+wd/2,this.y+rh-Math.round(sz*.45))});
+      this.y+=rh};
+    if(head)row(head,true);rows.forEach((r,i)=>{if(this.y+rh>this.H-this.m){this.np();if(head)row(head,true)}row(r,false,i)});
+    this.y+=10}
+  image(cv,wmax){const w=Math.min(wmax||this.W-2*this.m,this.W-2*this.m),h=Math.round(cv.height*w/cv.width);this.need(h);this.g.drawImage(cv,(this.W-w)/2,this.y,w,h);this.y+=h+10}
+  fullPage(cv){this.np();const g=this.g,sc=Math.min((this.W-60)/cv.width,(this.H-60)/cv.height),w=cv.width*sc,h=cv.height*sc;g.drawImage(cv,(this.W-w)/2,(this.H-h)/2,w,h);this.y=this.H}
+  blob(){return pdfFromCanvases(this.pages)}
+}
+function pdfFromCanvases(cvs){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+  const n=cvs.length;put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(id,fn)=>{offs[id]=len;put(id+' 0 obj\n');fn();put('\nendobj\n')};
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put('<< /Type /Pages /Count '+n+' /Kids ['+cvs.map((_,i)=>(5+3*i)+' 0 R').join(' ')+'] >>'));
+  cvs.forEach((cv,i)=>{
+    const d=cv.toDataURL('image/jpeg',.9).split(',')[1],bin=atob(d),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+    obj(3+3*i,()=>{put('<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+u.length+' >>\nstream\n');put(u);put('\nendstream')});
+    const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(4+3*i,()=>put('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+    obj(5+3*i,()=>put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(3+3*i)+' 0 R >> >> /Contents '+(4+3*i)+' 0 R >>'));
+  });
+  const xr=len,tot=3+3*n;put('xref\n0 '+tot+'\n0000000000 65535 f \n');
+  for(let id=1;id<tot;id++)put(String(offs[id]).padStart(10,'0')+' 00000 n \n');
+  put('trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+const stdLine='آزمایش مطابق ASTM D7400/D7400M-19 — طبقه‌بندی نوع زمین: استاندارد ۲۸۰۰ (ویرایش ۴)';
+function docHeader(d,title){
+  d.text(title,{size:34,bold:true,align:'center',color:'#0f5c6e'});d.text(stdLine,{size:20,align:'center',color:'#355',gap:8});
+  const P=S.proj;d.table(null,[[P.name||'—','پروژه',P.loc||'—','محل'],[P.client||'—','کارفرما',(P.job||'—')+' / '+(P.date||'—'),'شماره کار / تاریخ'],[(P.depth||'—')+' m','عمق گمانه',(P.X)+' m / ρ='+P.rho,'فاصله منبع / چگالی']],{w:[3,1.2,3,1.4],size:20,fill:(r,c)=>c%2?'#eef5f7':'#fff',boldCol:c=>c%2==1});
+}
+function resultsTableRows(R){return R.iv.map((r,i)=>[r.z0+'-'+r.z1,num(R.tp[i],2),num(R.ts[i],2),num(r.Vp,0),num(r.Vs,0),r.rho,num(r.nu,2),num(r.G,0),num(r.E,0),num(r.K,0),r.pT!=null?r.pT.toFixed(1):'—',r.ext?'فرضی':r.ok?'OK':r.flag.join(' ')])}
+const RES_HEAD=['Depth','Tp','Ts','Vp','Vs','ρ','ν','G','E','K','سهم%','QC'];
+function docResults(d,R){
+  d.text('Vs30 = '+(R.vs30?Math.round(R.vs30):'—')+' m/s — نوع زمین: تیپ '+R.cls,{size:28,bold:true,gap:4});
+  d.text((R.method==='smooth'?'روش ۲ (هموارسازی لایه‌ای؛ مرزها: '+[R.D.zs[0],...R.knots,R.D.zs[R.D.zs.length-1]].join(',')+')':'روش ۱ (تفاضل مستقیم، ASTM D7400 رابطه ۲)')+(R.why?' — '+R.why:''),{size:19,color:'#355',gap:6});
+  d.table(RES_HEAD,resultsTableRows(R),{w:[1.3,1,1,1,1,.9,.8,1,1,1.1,.9,1.5],size:20,bad:(ri,ci)=>!R.iv[ri].ok&&!R.iv[ri].ext&&ci>=3&&ci<=9});
+  d.text('Vp، Vs: m/s — G، E، K: MPa — ρ: gr/cm³ — سهم%: سهم زمان رسید بازه در Vs30.',{size:18,color:'#555'});
+}
+async function docChartsPage(d,R){
+  d.np();const W=560,H=720,gx=(d.W-2*W)/3;
+  chartSpecs(R).forEach((sp,k)=>{const cv=document.createElement('canvas');chartDraw(cv,sp,W,H,1);d.g.drawImage(cv,gx+(k%2?(W+gx):0),d.m+Math.floor(k/2)*(H+30),W,H)});d.y=d.H}
+function pdfOut(name,d){shareOrDownload(name,d.blob())}
+function pdfResults(){const R=compute();if(!R.ok){toast('ابتدا برداشت‌ها را کامل کنید');return}
+  const d=new Doc();docHeader(d,'جدول نتایج آزمایش لرزه‌ای درون‌گمانه‌ای (Downhole)');docResults(d,R);
+  return d}
+async function exportPdf(){
+  const R=compute();if(!R.ok){toast('ابتدا برداشت‌ها را کامل کنید');return}
+  const d=new Doc();docHeader(d,'گزارش آزمایش لرزه‌نگاری درون‌گمانه‌ای (Downhole)');d.h2('نتایج');docResults(d,R);
+  await docChartsPage(d,R);
+  for(let q=0;q<qcPages();q++){const cv=document.createElement('canvas');drawQCA4(cv,q);d.fullPage(cv)}
+  pdfOut(safeName()+'_report.pdf',d);
+}
 function exportQcPdf(){if(!tdepths().length){toast('ردلرزه‌ای وجود ندارد');return}
-  $('#printArea').innerHTML=qcDataUrls().map((u,i)=>`${i?'<div class="pb"></div>':''}<img class="qc" src="${u}">`).join('');setTimeout(()=>window.print(),300)}
+  const d=new Doc();d.pages=[];for(let q=0;q<qcPages();q++){const cv=document.createElement('canvas');drawQCA4(cv,q);d.fullPage(cv)}pdfOut(safeName()+'_QC_A4.pdf',d)}
 
 /* ===================== exports ===================== */
 const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -805,24 +901,6 @@ function exportXlsx(){
   const b=zipStore(files);return new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 function safeName(){return (S.proj.name||'Downhole').replace(/[^\w\u0600-\u06FF -]+/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'Downhole'}
-async function exportPdf(){
-  const R=compute();if(!R.ok){toast('ابتدا برداشت‌ها را کامل کنید');return}
-  const charts=await chartBlobs();
-  const pa=$('#printArea');
-  const rows=R.iv.map((r,i)=>`<tr><td>${r.z0}-${r.z1}</td><td>${num(R.tp[i],2)}</td><td>${num(R.ts[i],2)}</td><td>${num(r.Vp,0)}</td><td>${num(r.Vs,0)}</td><td>${r.rho}</td><td>${num(r.nu,2)}</td><td>${num(r.G,0)}</td><td>${num(r.E,0)}</td><td>${num(r.K,0)}</td><td>${r.pT!=null?r.pT.toFixed(1):'—'}</td><td>${r.ext?'فرضی':r.ok?'✓':r.flag.join(' ')}</td></tr>`).join('');
-  const qcs=qcDataUrls();
-  pa.innerHTML=`<h1>گزارش آزمایش لرزه‌نگاری درون‌گمانه‌ای (Downhole)</h1>
-   <table style="direction:rtl;text-align:right"><tr><td>پروژه</td><td>${esc(S.proj.name)}</td><td>محل</td><td>${esc(S.proj.loc)}</td></tr>
-   <tr><td>کارفرما</td><td>${esc(S.proj.client)}</td><td>شماره کار / تاریخ</td><td>${esc(S.proj.job||'—')} / ${esc(S.proj.date)}</td></tr>
-   <tr><td>عمق گمانه</td><td>${esc(S.proj.depth)} m</td><td>سطح آب</td><td>${esc(S.proj.water||'—')}</td></tr>
-   <tr><td>فاصله منبع</td><td>${esc(S.proj.X)} m</td><td>روش</td><td>${R.method==='smooth'?'هموارسازی لایه‌ای (مرزها: '+esc(R.D.zs[0]+','+R.knots.join(',')+','+R.D.zs[R.D.zs.length-1])+')':'تفاضل مستقیم (ASTM D7400 رابطه ۲)'}</td></tr></table>
-   <p style="font-size:10px">آزمایش مطابق استاندارد ASTM D7400/D7400M-19؛ طبقه‌بندی نوع زمین مطابق استاندارد ۲۸۰۰ (ویرایش ۴). ${esc(R.why||'')}</p>
-   <h2>نتایج</h2><p><b>Vs30 = ${R.vs30?Math.round(R.vs30):'—'} m/s — نوع زمین: تیپ ${R.cls}</b> (استاندارد ۲۸۰۰ ویرایش ۴)</p>
-   <table><thead><tr><th>Depth</th><th>Tp</th><th>Ts</th><th>Vp</th><th>Vs</th><th>ρ</th><th>ν</th><th>G</th><th>E</th><th>K</th><th>سهم%</th><th>QC</th></tr></thead><tbody>${rows}</tbody></table>
-   <div class="pb"></div><h2>نمودارها</h2><div class="g2">${charts.map(c=>`<img src="${c.url}">`).join('')}</div>
-   ${qcs.map(u=>`<div class="pb"></div><img class="qc" src="${u}">`).join('')}`;
-  setTimeout(()=>window.print(),300);
-}
 
 /* ===================== sample calculation sheet ===================== */
 const f2=(v,d=2)=>v==null||!isFinite(v)?'—':(+v).toFixed(d);
@@ -897,10 +975,32 @@ function calcRows(i){
    ['References','ASTM D7400/D7400M-19 Eq.1-2; Kramer (1996) Geotechnical Earthquake Engineering; Iranian Std 2800 4th ed.']);
   return rows;
 }
+function scDoc(d,i){
+  const M=calcModel(i);if(!M)return;d.m=38;const {R,r,X}=M,dl=M.lr1-M.lr0,dp=M.tp1-M.tp0,ds=M.ts1-M.ts0,q=r.Vp&&r.Vs?r.Vp/r.Vs:null;
+  docHeader(d,'برگه نمونه ریز محاسبات — آزمایش لرزه‌ای درون‌گمانه‌ای');
+  d.h2('۱) داده‌های بازه‌ی '+r.z0+' تا '+r.z1+' m — '+mdesc(R.method));
+  d.table(['z (m)','LR (m)','Tp (ms)','Ts (ms)'],[[r.z0,f2(M.lr0,3),f2(M.tp0),f2(M.ts0)],[r.z1,f2(M.lr1,3),f2(M.tp1),f2(M.ts1)]],{size:18,k:1.6});
+  d.h2('۲) گام‌های محاسبه');
+  const st=(t,a,b,c)=>{d.text(t,{size:18,bold:true,color:'#0f5c6e',lh:1.3});d.text(a,{size:17,ltr:true,align:'left',lh:1.3});d.text(b,{size:17,ltr:true,align:'left',lh:1.3});if(c)d.text(c,{size:17,ltr:true,align:'left',bold:true,lh:1.3});d.gap(1)};
+  st('گام ۱ — طول مسیر (ASTM D7400 رابطه ۱)','LR = sqrt(z^2 + X^2)','LR0 = sqrt('+r.z0+'^2+'+X+'^2) = '+f2(M.lr0,3)+' ; LR1 = sqrt('+r.z1+'^2+'+X+'^2) = '+f2(M.lr1,3),'dLR = '+f2(dl,3)+' m');
+  st('گام ۲ — اختلاف زمان‌ها','dTp = Tp1 - Tp0 ; dTs = Ts1 - Ts0','dTp = '+f2(M.tp1)+' - '+f2(M.tp0)+' = '+f2(dp)+' ms ; dTs = '+f2(M.ts1)+' - '+f2(M.ts0)+' = '+f2(ds)+' ms');
+  st('گام ۳ — سرعت بازه‌ای (رابطه ۲)','Vp = dLR/dTp*1000 ; Vs = dLR/dTs*1000','Vp = '+f2(dl,3)+'/'+f2(dp)+'*1000 ; Vs = '+f2(dl,3)+'/'+f2(ds)+'*1000','Vp = '+f2(r.Vp,0)+' m/s ; Vs = '+f2(r.Vs,0)+' m/s ; Vp/Vs = '+f2(q));
+  st('گام ۴ — نسبت پواسون','nu = (Vp^2 - 2Vs^2) / (2(Vp^2 - Vs^2))','nu = ('+f2(r.Vp,0)+'^2 - 2*'+f2(r.Vs,0)+'^2) / (2*('+f2(r.Vp,0)+'^2 - '+f2(r.Vs,0)+'^2))','nu = '+f2(r.nu));
+  st('گام ۵ — مدول‌ها','G = rho*Vs^2/1000 ; E = 2G(1+nu) ; K = E/(3(1-2nu))   [MPa]','G = '+r.rho+'*'+f2(r.Vs,0)+'^2/1000 ; E = 2*'+f2(r.G,0)+'*(1+'+f2(r.nu)+') ; K = '+f2(r.E,0)+'/(3*(1-2*'+f2(r.nu)+'))','G = '+f2(r.G,0)+' ; E = '+f2(r.E,0)+' ; K = '+f2(r.K,0)+' MPa');
+  d.h2('۳) تعیین Vs30 و نوع زمین (استاندارد ۲۸۰۰)');
+  d.text('Vs30 = SUM(H) / SUM(H/Vs)   ;   t = H/Vs   ;   سهم زمانی% = t / SUM(t) × 100',{size:17,ltr:true,align:'left',lh:1.3});
+  const iv=R.iv.filter(x=>x.h30>0&&x.Vs);
+  d.table(['بازه (m)','H (m)','Vs (m/s)','t (ms)','سهم زمانی %','سهم ضخامت %'],[...iv.map(x=>[x.z0+'-'+x.z1,f2(x.h30,1),f2(x.Vs,0),f2(x.t30*1000,2),f2(x.pT,1),f2(x.pH,1)]),['مجموع',f2(R.Hs,1),'',f2(R.Ts*1000,2),'100','100']],{size:16,k:1.6,hl:ri=>iv[ri]===r});
+  d.text('Vs30 = '+f2(R.Hs,1)+' / '+f2(R.Ts*1000,2)+'e-3 = '+(R.vs30?Math.round(R.vs30):'—')+' m/s  →  نوع زمین: تیپ '+R.cls+' ('+clsRange(R.cls)+')',{size:20,bold:true});
+  d.text('طبقه‌بندی: I > 750 ؛ II: 375–750 ؛ III: 175–375 ؛ IV < 175 m/s. بازه‌ی '+r.z0+'–'+r.z1+' m: '+f2(r.pH,1)+'٪ ضخامت و '+f2(r.pT,1)+'٪ زمان رسید را در Vs30 دارد.',{size:18});
+  d.h2('۴) تعریف پارامترها');
+  ['Tp: زمان رسید موج فشاری (P) — Ts: زمان رسید موج برشی (S)، میانگین ضربه راست و چپ (ms)','z: عمق گیرنده — X: فاصله افقی منبع تا گمانه — LR: طول مسیر مستقیم موج (m)','Vp, Vs: سرعت موج فشاری و برشی بازه (m/s) — ρ: چگالی (gr/cm³)','ν: نسبت پواسون (باید 0 < ν < 0.5 و Vp/Vs > √2) — G, E, K: مدول برشی، یانگ، حجمی دینامیکی (MPa)','Vs30: میانگین هارمونیک وزنی سرعت برشی تا عمق ۳۰ متر؛ مبنای تعیین نوع زمین'].forEach(t=>d.text(t,{size:16,gap:0,lh:1.3}));
+  d.text('مراجع: ASTM D7400/D7400M-19 (Eq. 1–2) · Kramer (1996) Geotechnical Earthquake Engineering · استاندارد ۲۸۰۰ ایران، ویرایش ۴',{size:15,color:'#555'});
+}
 function scPdf(all){
   const R=compute();if(!R.ok){toast('ابتدا برداشت‌ها را کامل کنید');return}
   const n=R.iv.filter(r=>!r.ext).length,idx=all?[...Array(n).keys()]:[+$('#sc_sel').value||0];
-  $('#printArea').innerHTML=idx.map((i,k)=>`${k?'<div class="pb"></div>':''}<div class="sc">${scHtml(i)}</div>`).join('');window.print()}
+  const d=new Doc();idx.forEach((i,k)=>{if(k)d.np();scDoc(d,i)});pdfOut(safeName()+(all?'_calc_all.pdf':'_calc_'+(+$('#sc_sel').value||0)+'.pdf'),d)}
 
 /* ===================== manual entry + density ===================== */
 function syncRho(){
@@ -924,6 +1024,7 @@ function addManual(z,tp,ts,rho){z=+z;if(!isFinite(z))return false;S.picks[z]=S.p
   const r=normRho(rho);if(r){S.rhoZ[z]=r;S.rhoMode='each'}return true}
 
 /* ===================== control vs previous studies ===================== */
+let HOM_R=null,homOn=false;
 function ctrlCompute(){
   const C=S.ctrl,refs=fixDigits(C.vs||'').split(/[,،\s]+/).map(Number).filter(v=>v>0);
   if(!refs.length)return null;
@@ -934,18 +1035,22 @@ function ctrlCompute(){
     const bd=(v)=>{const e=lr/v*1000,lo=Math.min(lr/(v*(1+tol))*1000,e-1),hi=Math.max(lr/(v*(1-tol))*1000,e+1);return{e,lo:Math.max(0,lo),hi}};
     const P=bd(vp),Sx=bd(vs);
     const st=(m,B)=>m==null?'—':m<B.lo?'سریع‌تر':m>B.hi?'کندتر':'✓';
-    return{z,lr,P,S:Sx,tp,ts,stP:st(tp,P),stS:st(ts,Sx),vbarS:ts!=null&&ts>0?lr/ts*1000:null};});
+    const adj=(m,B)=>m==null?{v:null,d:0}:m<B.lo?{v:B.lo,d:B.lo-m}:m>B.hi?{v:B.hi,d:B.hi-m}:{v:m,d:0};
+    return{z,lr,P,S:Sx,tp,ts,stP:st(tp,P),stS:st(ts,Sx),vbarS:ts!=null&&ts>0?lr/ts*1000:null,hS:adj(ts,Sx),hP:adj(tp,P)};});
+  HOM={};rows.forEach(r=>{HOM[r.z]={V:r.hP.v??r.tp,S:r.hS.v??r.ts}});
+  const Rh=compute('hom','raw');HOM_R=Rh;
   const R=compute(),rho=+S.proj.rho||1.95;
-  return{refs,vs,nu,tol,ratio,vp,rows,vs30:R.ok?R.vs30:null,Gexp:rho*vs*vs/1000,rho};
+  const sh=[];rows.forEach(r=>{if(r.hS.d)sh.push(Math.abs(r.hS.d));if(r.hP.d)sh.push(Math.abs(r.hP.d))});
+  return{refs,vs,nu,tol,ratio,vp,rows,vs30:R.ok?R.vs30:null,vs30h:Rh.ok?Rh.vs30:null,nShift:sh.length,nBig:sh.filter(v=>v>2).length,maxShift:sh.length?Math.max(...sh):0,Gexp:rho*vs*vs/1000,rho};
 }
-function ctrlSpec(K){
+function ctrlSpec(K,hom){
   const pt=(k,f)=>K.rows.map(r=>({x:f(r),z:r.z}));
   const xmax=Math.max(20,Math.ceil(Math.max(...K.rows.map(r=>Math.max(r.S.hi,r.ts||0)))/20)*20);
   return{title:'Arrival Time (ms): expected band vs measured',x0:0,x1:xmax,dx:xmax>100?40:20,
     bands:[{fill:'rgba(68,114,196,.18)',lo:pt(0,r=>r.S.lo),hi:pt(0,r=>r.S.hi)},{fill:'rgba(237,125,49,.18)',lo:pt(0,r=>r.P.lo),hi:pt(0,r=>r.P.hi)}],
     series:[{name:'Ts expected',c:'#4472C4',dash:[6,4],pts:pt(0,r=>r.S.e)},{name:'Tp expected',c:'#ED7D31',dash:[6,4],pts:pt(0,r=>r.P.e)},
       {name:'Ts measured',c:'#1b3f8b',pts:K.rows.filter(r=>r.ts!=null).map(r=>({x:r.ts,z:r.z})),dots:1,pts2:K.rows.filter(r=>r.ts!=null).map(r=>({x:r.ts,z:r.z}))},
-      {name:'Tp measured',c:'#b5530d',pts:K.rows.filter(r=>r.tp!=null).map(r=>({x:r.tp,z:r.z})),dots:1,pts2:K.rows.filter(r=>r.tp!=null).map(r=>({x:r.tp,z:r.z}))}]};
+      {name:'Tp measured',c:'#b5530d',pts:K.rows.filter(r=>r.tp!=null).map(r=>({x:r.tp,z:r.z})),dots:1,pts2:K.rows.filter(r=>r.tp!=null).map(r=>({x:r.tp,z:r.z}))}].concat(hom?[{name:'Ts harmonized',c:'#2e8b57',dash:[2,3],pts:K.rows.filter(r=>r.hS.v!=null).map(r=>({x:r.hS.v,z:r.z}))},{name:'Tp harmonized',c:'#8fbc3f',dash:[2,3],pts:K.rows.filter(r=>r.hP.v!=null).map(r=>({x:r.hP.v,z:r.z}))}]:[])};
 }
 function renderCtrl(){
   const C=S.ctrl;$('#c_vs').value=C.vs;$('#c_nu').value=C.nu;$('#c_tol').value=C.tol;
@@ -960,21 +1065,37 @@ function renderCtrl(){
    <div class="kv"><span>عمق‌های خارج از بازه</span><b>${bad?`<span class="tag bad">${fa(bad)} از ${fa(K.rows.length)}</span>`:'<span class="tag ok">هیچ</span>'}</b></div>`;
   const f=(v,d=1)=>v==null?'—':v.toFixed(d),cl=t=>t==='✓'||t==='—'?'':'class="bad"';
   $('#c_table').innerHTML=`<table><thead><tr><th>عمق</th><th>Ts مورد انتظار</th><th>بازه Ts</th><th>Ts شما</th><th></th><th>Tp مورد انتظار</th><th>بازه Tp</th><th>Tp شما</th><th></th></tr></thead><tbody>${K.rows.map(r=>`<tr><td>${r.z}</td><td>${f(r.S.e)}</td><td>${f(r.S.lo)}–${f(r.S.hi)}</td><td>${f(r.ts,2)}</td><td ${cl(r.stS)}>${r.stS}</td><td>${f(r.P.e)}</td><td>${f(r.P.lo)}–${f(r.P.hi)}</td><td>${f(r.tp,2)}</td><td ${cl(r.stP)}>${r.stP}</td></tr>`).join('')}</tbody></table>`;
-  const cv=$('#c_chart'),W=cv.clientWidth||340;chartDraw(cv,ctrlSpec(K),W,Math.round(W*4/3));
+  $('#homBox').style.display=homOn?'block':'none';if(homOn)$('#homBox').innerHTML=homHtml(K);
+  const cv=$('#c_chart'),W=cv.clientWidth||340;chartDraw(cv,ctrlSpec(K,homOn),W,Math.round(W*4/3));
 }
+function homRows(K){const o=[];K.rows.forEach(r=>{if(r.hS.d)o.push([r.z,'Ts',f2(r.ts),f2(r.hS.v),(r.hS.d>0?'+':'')+f2(r.hS.d),Math.abs(r.hS.d)<=2?'قابل بازبینی روی ردلرزه':'فراتر از خطای برداشت']);
+  if(r.hP.d)o.push([r.z,'Tp',f2(r.tp),f2(r.hP.v),(r.hP.d>0?'+':'')+f2(r.hP.d),Math.abs(r.hP.d)<=2?'قابل بازبینی روی ردلرزه':'فراتر از خطای برداشت'])});return o}
+function homSummary(K){return `Vs30 شما: ${K.vs30?Math.round(K.vs30):'—'} | همسان‌شده (فرضی): ${K.vs30h?Math.round(K.vs30h):'—'} | میانگین مرجع: ${Math.round(K.vs)} m/s`}
+function homHtml(K){const rows=homRows(K);
+  if(!rows.length)return '<span class="tag ok">همه‌ی برداشت‌ها در بازه‌ی مطالعات قبلی است؛ نیازی به همسان‌سازی نیست.</span>';
+  return `<div class="kv"><span>Vs30 شما / همسان‌شده (فرضی) / مرجع</span><b dir="ltr">${K.vs30?Math.round(K.vs30):'—'} / ${K.vs30h?Math.round(K.vs30h):'—'} / ${Math.round(K.vs)}</b></div>
+  <div class="kv"><span>تعداد برداشت‌های خارج از بازه</span><b>${fa(rows.length)}</b></div><div class="kv"><span>بیشترین جابه‌جایی لازم</span><b dir="ltr">${K.maxShift.toFixed(1)} ms</b></div>
+  <div class="scroll"><table><thead><tr><th>عمق</th><th>نوع</th><th>برداشت شما</th><th>همسان</th><th>جابه‌جایی</th><th>وضعیت</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td ${r[5][0]==='ف'?'class="bad"':''}>${r[4]}</td><td ${r[5][0]==='ف'?'class="bad"':''}>${r[5]}</td></tr>`).join('')}</tbody></table></div>
+  ${K.nBig?`<div class="rem"><b>${fa(K.nBig)} برداشت بیش از ۲ ms جابه‌جایی لازم دارند.</b> این اختلاف با خطای برداشت توضیح داده نمی‌شود: یا زمین در این نقطه واقعاً با مطالعات قبلی فرق دارد، یا مشکلی در اجرای آزمایش (فاصله منبع، تماس گیرنده، قطبیت، شناسایی عمق) هست. پیش از هر تغییری ردلرزه را بازبینی کنید یا در صورت لزوم آزمایش را تکرار کنید. عدد گزارش را برای نزدیک‌شدن به مرجع تغییر ندهید.</div>`:'<div class="muted">همه‌ی جابه‌جایی‌ها در حد خطای برداشت است؛ فقط عمق‌های مشخص‌شده را روی ردلرزه بازبینی کنید.</div>'}`}
+$('#homBtn').onclick=()=>{homOn=!homOn;renderCtrl()};
 $('#c_vs').oninput=e=>{S.ctrl.vs=e.target.value;renderCtrl();scheduleSave()};
 $('#c_nu').oninput=e=>{S.ctrl.nu=e.target.value;renderCtrl();scheduleSave()};
 $('#c_tol').oninput=e=>{S.ctrl.tol=e.target.value;renderCtrl();scheduleSave()};
-$('#c_img').onclick=()=>{const K=ctrlCompute();if(!K){toast('ابتدا Vs مرجع را وارد کنید');return}const cv=document.createElement('canvas');chartDraw(cv,ctrlSpec(K),720,960,2);cv.toBlob(b=>shareOrDownload('Control_ArrivalTime.png',b),'image/png')};
+$('#c_img').onclick=()=>{const K=ctrlCompute();if(!K){toast('ابتدا Vs مرجع را وارد کنید');return}const cv=document.createElement('canvas');chartDraw(cv,ctrlSpec(K,homOn),720,960,2);cv.toBlob(b=>shareOrDownload('Control_ArrivalTime.png',b),'image/png')};
 $('#c_pdf').onclick=()=>{const K=ctrlCompute();if(!K){toast('ابتدا Vs مرجع را وارد کنید');return}
-  const cv=document.createElement('canvas');chartDraw(cv,ctrlSpec(K),720,960,2);const f=(v,d=1)=>v==null?'—':v.toFixed(d);
-  $('#printArea').innerHTML=`<h1>کنترل نتایج آزمایش با مطالعات پیشین منطقه</h1><p style="text-align:center;font-size:10px">فقط جنبه اطلاع‌رسانی — جزو گزارش نهایی نیست | ASTM D7400/D7400M-19</p>
-   <table style="direction:rtl;text-align:right"><tr><td>پروژه</td><td>${esc(S.proj.name)}</td><td>محل</td><td>${esc(S.proj.loc)}</td></tr>
-   <tr><td>Vs مطالعات قبلی</td><td dir="ltr">${K.refs.join(' , ')} → میانگین ${K.vs.toFixed(0)} m/s</td><td>ν مرجع / Vp مرجع</td><td dir="ltr">${K.nu} / ${K.vp.toFixed(0)} m/s</td></tr>
-   <tr><td>تولرانس سرعت</td><td dir="ltr">±${(K.tol*100).toFixed(0)}%</td><td>فاصله منبع X</td><td dir="ltr">${S.proj.X} m</td></tr></table>
-   <h2>جدول مقایسه (ms)</h2><table><thead><tr><th>Depth</th><th>Ts exp.</th><th>Ts range</th><th>Ts meas.</th><th></th><th>Tp exp.</th><th>Tp range</th><th>Tp meas.</th><th></th></tr></thead><tbody>${K.rows.map(r=>`<tr><td>${r.z}</td><td>${f(r.S.e)}</td><td>${f(r.S.lo)}–${f(r.S.hi)}</td><td>${f(r.ts,2)}</td><td>${r.stS}</td><td>${f(r.P.e)}</td><td>${f(r.P.lo)}–${f(r.P.hi)}</td><td>${f(r.tp,2)}</td><td>${r.stP}</td></tr>`).join('')}</tbody></table>
-   <div class="pb"></div><h2>نمودار</h2><img src="${cv.toDataURL('image/png')}" style="max-width:70%">`;
-  setTimeout(()=>window.print(),300)};
+  const d=new Doc(),f=(v,dd=1)=>v==null?'—':v.toFixed(dd);
+  docHeader(d,'کنترل نتایج آزمایش با مطالعات پیشین منطقه');
+  d.text('فقط جنبه اطلاع‌رسانی — جزو گزارش نهایی نیست',{size:20,align:'center',color:'#a33',gap:6});
+  d.table(null,[[K.refs.join(' , ')+' → میانگین '+K.vs.toFixed(0)+' m/s','Vs مطالعات قبلی',K.nu+' / '+K.vp.toFixed(0)+' m/s','ν مرجع / Vp مرجع'],['±'+(K.tol*100).toFixed(0)+'%','تولرانس سرعت',S.proj.X+' m','فاصله منبع X']],{w:[3,1.4,2,1.5],size:20,boldCol:c=>c%2==1,fill:(r,c)=>c%2?'#eef5f7':'#fff'});
+  d.h2('جدول مقایسه (ms)');
+  d.table(['Depth','Ts exp.','Ts range','Ts meas.','','Tp exp.','Tp range','Tp meas.',''],K.rows.map(r=>[r.z,f(r.S.e),f(r.S.lo)+'–'+f(r.S.hi),f(r.ts,2),r.stS,f(r.P.e),f(r.P.lo)+'–'+f(r.P.hi),f(r.tp,2),r.stP]),{w:[.8,1,1.5,1,1,1,1.5,1,1],size:19,bad:(ri,ci)=>(ci===4&&K.rows[ri].stS!=='✓'&&K.rows[ri].stS!=='—')||(ci===8&&K.rows[ri].stP!=='✓'&&K.rows[ri].stP!=='—')});
+  const hr=homRows(K);
+  d.h2('همسان‌سازی (فقط برای کاربر؛ غیرگزارشی)');d.text(homSummary(K),{size:21,ltr:false,gap:4});
+  if(hr.length){d.table(['Depth','Type','Measured','Harmonized','Shift (ms)','Status'],hr,{w:[.8,.8,1,1,1,2.4],size:19,bad:(ri,ci)=>ci>=4&&hr[ri][5][0]==='ف'});
+    d.text(K.nBig?K.nBig+' برداشت بیش از ۲ ms جابه‌جایی لازم دارند؛ این اختلاف با خطای برداشت توضیح داده نمی‌شود و باید علت (تفاوت واقعی زمین یا مشکل اجرا) بررسی شود. عدد گزارش برای نزدیک‌شدن به مرجع تغییر نکند.':'همه‌ی جابه‌جایی‌ها در حد خطای برداشت است.',{size:19,color:'#555'})}
+  else d.text('همه‌ی برداشت‌ها در بازه‌ی مطالعات قبلی است.',{size:20});
+  const cv=document.createElement('canvas');chartDraw(cv,ctrlSpec(K,true),720,960,1);d.image(cv,620);
+  pdfOut(safeName()+'_control.pdf',d)};
 
 /* ===================== wiring ===================== */
 function bindProj(){
@@ -1059,7 +1180,7 @@ $('#btnXlsx').onclick=()=>shareOrDownload(safeName()+'_downhole.xlsx',exportXlsx
 $('#btnCsvPicks').onclick=()=>{const R=compute();const rows=[['Depth','Tp','Ts']];
   const zs=R.ok?R.D.zs:depths();zs.forEach((z,i)=>rows.push([z,R.ok?R.tp[i]:'',R.ok?R.ts[i]:'']));
   shareOrDownload(safeName()+'_Tp_Ts.csv',new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}))};
-$('#btnPdf').onclick=exportPdf;$('#sc_sel').onchange=renderSc;$('#sc_pdf').onclick=()=>scPdf(false);$('#sc_pdfAll').onclick=()=>scPdf(true);
+$('#btnPdf').onclick=exportPdf;$('#btnResPdf').onclick=()=>{const d=pdfResults();if(d)pdfOut(safeName()+'_results.pdf',d)};$('#btnResPng').onclick=()=>{const d=pdfResults();if(d)d.pages[0].toBlob(b=>shareOrDownload(safeName()+'_results.png',b),'image/png')};$('#sc_sel').onchange=renderSc;$('#sc_pdf').onclick=()=>scPdf(false);$('#sc_pdfAll').onclick=()=>scPdf(true);
 $('#btnSave').onclick=async()=>{if(!S.proj.name){toast('ابتدا نام پروژه را وارد کنید');return}await kvSet('proj:'+S.proj.name,S);await kvSet('current',S);renderSaved();toast('ذخیره شد')};
 $('#savedQ').oninput=()=>renderSaved();
 $('#btnNew').onclick=async()=>{if(await confirmBox('پروژه جدید ساخته شود؟ (پروژه جاری را قبلاً ذخیره کنید)')){S=blank();curZ=null;bindProj();renderAll()}};
