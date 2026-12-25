@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="دانهول">
+<meta name="theme-color" content="#0f5c6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>نرم‌افزار دانهول</title>
+<style>
+:root{--main:#0f5c6e;--dark:#0a3f4c;--light:#e3f1f4;--acc:#e8873a;--ink:#1d2327;--line:#c9d6da;--bad:#b3261e;--ok:#1b7a43;--bg:#f4f8f9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn","Vazir",Tahoma,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+header{background:var(--main);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:17px;margin:0;font-weight:700}
+header small{opacity:.85;font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 2px 7px;font:inherit;font-size:11.5px;color:#56676d}
+nav button b{display:block;font-size:18px;line-height:1.1}
+nav button.on{color:var(--main);font-weight:700;background:var(--light)}
+main{padding:12px;max-width:900px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--dark)}
+label{display:block;font-size:12.5px;color:#4a5b61;margin:8px 0 2px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:8px;align-items:flex-end}.row>*{flex:1;min-width:0}
+button.b{font:inherit;border:0;border-radius:10px;padding:10px 12px;background:var(--main);color:#fff;font-weight:600}
+button.b.alt{background:#fff;color:var(--main);border:1px solid var(--main)}
+button.b.warn{background:var(--bad)}
+button.b.sm{padding:6px 10px;font-size:13px}
+button.b:disabled{opacity:.45}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns>.b{flex:1 1 auto}
+.muted{color:#66767c;font-size:12.5px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;background:var(--light);color:var(--dark)}
+.tag.bad{background:#fbe4e2;color:var(--bad)}.tag.ok{background:#dff3e6;color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;direction:ltr;text-align:center}
+th,td{border:1px solid var(--line);padding:4px 5px;white-space:nowrap}
+th{background:var(--light);color:var(--dark)}
+.scroll{overflow-x:auto}
+td.bad{background:#fbe4e2}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.chip.done::after{content:" ✓";color:var(--ok)}.chip.on.done::after{color:#bfe9cf}
+.hit{margin-bottom:10px}
+.hit .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;font-size:13px}
+.hit .top .nudge button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:1px 9px}
+.pn{direction:ltr;font-weight:700;color:var(--dark)}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.big{font-size:26px;font-weight:800;color:var(--main);direction:ltr;display:inline-block}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.charts{grid-template-columns:1fr}}
+.toast{position:fixed;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#222;color:#fff;border-radius:99px;padding:7px 16px;z-index:20;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:.95}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.modal.on{display:flex}.modal .box{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}
+#printArea{display:none}
+.chg{background:#fff3cd}.sc{font-size:12px;line-height:1.6}.sc h1{font-size:15px;text-align:center;margin:0 0 2px}.sc h2{font-size:13px;margin:10px 0 3px;border-bottom:1px solid #9bb;padding-bottom:1px}
+.sc .stdl{text-align:center;font-size:11px;color:#355;margin-bottom:6px}.sc table{width:100%;border-collapse:collapse;font-size:11px}.sc td,.sc th{border:1px solid #bbb;padding:2px 4px;text-align:center}
+.sc .step{border:1px solid #cdd;border-radius:6px;padding:3px 7px;margin:3px 0;background:#fafcfc}.sc .step b.t{color:#0f5c6e}.sc .fm{direction:ltr;text-align:left;font-family:monospace;font-size:11px}
+.sc dl{margin:0;font-size:10.5px}.sc dt{font-weight:bold;float:right;clear:right;margin-left:4px}.sc dd{margin:0 0 1px}.sc .ref{font-size:9px;color:#555;margin-top:6px}.sc tr.sel td{background:#fff3cd;font-weight:bold}
+#splash{position:fixed;inset:0;background:#0f5c6e;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;transition:opacity .5s}
+#splash img{width:140px;height:140px;border-radius:28px;margin-bottom:16px}#splash h2{margin:0 0 8px;font-size:20px}#splash p{margin:4px 0;font-size:14px;opacity:.95}
+.note{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:8px}.rem{border-right:4px solid #d9534f;padding:4px 8px;margin:6px 0;background:#fff6f6;font-size:13px}
+@media print{
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important;direction:rtl}
+ body{background:#fff;padding:0}
+ @page{size:A4;margin:12mm}
+ #printArea h1{font-size:16px;margin:0 0 6px;text-align:center}
+ #printArea h2{font-size:13px;margin:10px 0 4px}
+ #printArea table{font-size:9.5px}
+ #printArea img.qc{width:186mm;max-width:none}
+ #printArea .sc{font-size:9px;line-height:1.3}#printArea .sc table{font-size:8.6px}#printArea .sc td,#printArea .sc th{padding:1px 3px}#printArea .sc dl{font-size:8.2px;column-count:2;column-gap:10px}#printArea .sc h2{margin:5px 0 2px}#printArea .sc .step{padding:0 6px;margin:2px 0}#printArea .sc .fm{font-size:9px}
+ #printArea img{max-width:100%;page-break-inside:avoid}
+ #printArea .pb{page-break-before:always}
+ #printArea .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+<div id="splash"><img src="icon-192.png" alt=""><h2>نرم‌افزار دانهول</h2><p>آزمایش دانهول مطابق استاندارد</p><p dir="ltr"><b>ASTM D7400/D7400M-19</b></p><p>طبقه‌بندی نوع زمین: استاندارد ۲۸۰۰ ایران (ویرایش ۴)</p><p style="margin-top:18px;font-size:12px;opacity:.7">برای ورود لمس کنید</p></div>
+<header><div><h1>نرم‌افزار دانهول</h1><small id="hdrProj"></small></div><div dir="ltr" style="text-align:left;line-height:1.35"><div style="font-size:13px;font-weight:700">Downhole Seismic</div><div style="font-size:9.5px;opacity:.85;white-space:nowrap">ASTM D7400/D7400M-19 · Std 2800 (4th ed.)</div></div></header>
+<main>
+
+<!-- ============ PROJECT ============ -->
+<section id="s-proj" class="on">
+ <div class="card"><h2>مشخصات پروژه</h2>
+  <label>نام پروژه</label><input id="p_name" placeholder="مثلاً مجتمع خدماتی رفاهی امام رضا (واحد ۱۱)">
+  <label>محل</label><input id="p_loc" placeholder="کیلومتر ۱۳۰ محور بجنورد – جنگل گلستان (دوراهی دشت)">
+  <div class="row"><div><label>کارفرما (صاحب کار)</label><input id="p_client"></div><div><label>شماره کار</label><input id="p_job" dir="ltr"></div></div>
+  <div class="row"><div><label>تاریخ آزمایش</label><input id="p_date" placeholder="۱۴۰۵/۰۹/۲۲"></div></div>
+  <div class="row"><div><label>عمق گمانه (m)</label><input id="p_depth" type="number" inputmode="decimal" value="30"></div><div><label>سطح آب</label><input id="p_water" placeholder="ندارد"></div></div>
+ </div>
+ <div class="card"><h2>پارامترهای محاسبه</h2>
+  <div class="row"><div><label>فاصله منبع X (m)</label><input id="p_X" type="number" inputmode="decimal" step="0.1" value="1"></div>
+  <div><label>چگالی میانگین (gr/cm³)</label><input id="p_rho" type="number" inputmode="decimal" step="0.01" value="1.95"></div></div>
+  <label>گام زمانی نمونه‌برداری (ms) — فقط برای فایل TXT</label><input id="p_dt" type="number" inputmode="decimal" step="0.001" value="1">
+  <div class="muted">فایل TXT فقط ستون‌های عددی دارد و محور زمان در آن نیست؛ این عدد فاصله زمانی بین دو نمونه متوالی است (برای دستگاه شما ۱ ms). فایل SG2 این عدد را خودش دارد و این خانه اثری ندارد.</div>
+  <div class="muted" style="margin-top:6px">چگالی میانگین پیش‌فرض است. برای چگالی جداگانه هر عمق، تب «نتایج» → کارت «چگالی» (یا تب «برداشت»).</div>
+ </div>
+ <div class="card"><h2>پروژه‌های ذخیره‌شده</h2>
+  <div class="btns"><button class="b" id="btnSave">ذخیره پروژه جاری</button><button class="b alt" id="btnNew">پروژه جدید</button></div>
+  <input id="savedQ" placeholder="جستجو در پروژه‌ها (نام، محل، کارفرما، تاریخ)" style="margin-top:10px"><div id="savedList" style="margin-top:8px"></div>
+  <div class="muted">همه‌ی داده‌ها فقط روی همین گوشی ذخیره می‌شود و نرم‌افزار بدون اینترنت کار می‌کند.</div>
+ </div>
+</section>
+
+<!-- ============ IMPORT ============ -->
+<section id="s-data">
+ <div class="card"><h2>ورود فایل موج‌ها</h2>
+  <div class="muted">فایل‌های هر عمق و ضربه: <b dir="ltr">name-30V.txt</b> (ضربه عمودی P)، <b dir="ltr">name-30R</b> و <b dir="ltr">name-30L</b> (ضربه راست و چپ S). فرمت‌های TXT، SG2 (SEG2) یا یک فایل ZIP شامل آن‌ها پذیرفته می‌شود. چند فایل را همزمان انتخاب کنید.</div>
+  <div class="btns"><label class="b" style="margin:0;text-align:center;display:block">انتخاب فایل‌ها
+    <input id="fileIn" type="file" multiple accept=".txt,.sg2,.SG2,.zip,.dat,*/*" style="display:none"></label></div>
+  <div id="impStatus" class="muted" style="margin-top:8px"></div>
+ </div>
+ <div class="card"><h2>ورود دستی زمان‌ها (بدون فایل موج)</h2>
+  <div class="muted">اگر فایل موج‌ها را ندارید و فقط زمان رسید موج‌ها (Tp و Ts) را برداشت کرده‌اید، آن‌ها را اینجا وارد کنید. Ts همان زمان موج برشی است (اگر راست و چپ را جدا دارید میانگین را وارد کنید).</div>
+  <div class="row" style="margin-top:8px"><div><label>عمق (m)</label><input id="mf_z" type="number" inputmode="decimal" step="any" enterkeyhint="next"></div>
+   <div><label>Tp (ms)</label><input id="mf_p" type="number" inputmode="decimal" step="any" enterkeyhint="next"></div></div>
+  <div class="row"><div><label>Ts (ms)</label><input id="mf_s" type="number" inputmode="decimal" step="any" enterkeyhint="next"></div>
+   <div><label>چگالی γ (gr/cm³) — اختیاری</label><input id="mf_r" type="number" inputmode="decimal" step="any" enterkeyhint="done" placeholder="خالی = میانگین"></div></div>
+  <div class="btns"><button class="b" id="mfOk">ثبت و رفتن به عمق بعدی ◀</button></div>
+  <div class="muted" id="mfMsg" style="margin-top:6px"></div>
+  <h2 style="margin-top:14px">ردیف‌های ثبت‌شده</h2>
+  <div class="scroll" id="manTable"></div>
+  <div class="btns"><button class="b alt sm" id="mnGen">ساخت همه ردیف‌های عمق (۰ تا عمق گمانه)</button></div>
+  <details style="margin-top:10px"><summary class="muted">چسباندن یک‌جا از اکسل (اختیاری)</summary>
+  <label>هر خط: عمق، Tp، Ts و در صورت وجود چگالی (با فاصله، تب یا ویرگول)</label>
+  <textarea id="mnPaste" rows="4" dir="ltr" placeholder="0  2.67  3.87&#10;2  3.81  5.67  1.95"></textarea>
+  <div class="btns"><button class="b alt" id="mnApply">افزودن خطوط چسبانده‌شده</button></div></details>
+ </div>
+ <div class="card"><h2>داده‌های بارگذاری‌شده</h2><div class="scroll" id="dataTable"></div>
+  <div class="btns"><button class="b warn sm" id="btnClear">پاک کردن همه داده‌ها</button></div></div>
+</section>
+
+<!-- ============ PICK ============ -->
+<section id="s-pick">
+ <div class="card">
+  <div class="row"><div><label>نمایش موج P تا (ms)</label><input id="wP" type="number" value="45"></div><div><label>نمایش موج S تا (ms)</label><input id="wS" type="number" value="75"></div></div>
+  <div class="btns"><button class="b sm" id="btnAutoAll">برداشت خودکار همه</button><button class="b alt sm" id="btnAutoThis">خودکار این عمق</button></div>
+  <div class="muted" style="margin-top:6px"><b>نمایش تا (ms):</b> چند میلی‌ثانیه اول ردلرزه روی صفحه دیده شود؛ برداشت خودکار هم فقط در همین محدوده می‌گردد. <b>برداشت خودکار همه:</b> برای همه‌ی عمق‌هایی که فایل موج دارند دوباره پیشنهاد خودکار می‌دهد و برداشت‌های فعلی را جایگزین می‌کند (بعد از وارد کردن فایل‌ها خودش یک بار انجام می‌شود). برداشت خودکار S از تفاضل ضربه راست و چپ و بعد از رسیدن P انجام می‌شود و فقط پیشنهاد است؛ در اعماق کم (زیر ۸ متر) حتماً دستی کنترل کنید. روی نمودار بزنید یا انگشت را بکشید تا خط برداشت جابه‌جا شود. مثلث کوچک بالای نمودار محل پیشنهاد خودکار است. خط عمودی قرمز/آبی/سبز = برداشت شما.</div>
+ </div>
+ <div class="chips" id="depthChips"></div>
+ <div id="hits"></div>
+ <div class="card" id="pickSum"></div>
+ <div class="btns" style="margin-top:0"><button class="b" id="confD" style="flex:1 1 100%">✓ ثبت برداشت‌های این عمق و رفتن به عمق بعدی</button></div>
+ <div class="btns"><button class="b alt" id="prevD">◀ عمق قبلی</button><button class="b alt" id="nextD">عمق بعدی ▶</button></div>
+ <div class="muted" style="margin-top:6px">هر تغییری که روی نمودار می‌دهید همان لحظه ذخیره می‌شود و در نتایج، نمودارها و خروجی‌ها اعمال می‌شود. دکمه «ثبت» فقط این عمق را «بازبینی‌شده» (✓ روی نام عمق) علامت می‌زند تا بدانید کدام عمق‌ها را کنترل کرده‌اید.</div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="s-res">
+ <div class="card"><h2>روش محاسبه سرعت</h2>
+  <label>روش</label>
+  <select id="r_mode"><option value="auto">خودکار: ابتدا روش ۱، اگر بازه‌ی مشکوک داشت روش ۲ (پیشنهادی)</option><option value="smooth">روش ۲: هموارسازی لایه‌ای (رگرسیون خطی قطعه‌ای)</option><option value="raw">روش ۱: تفاضل مستقیم (روش استاندارد ASTM D7400)</option></select>
+  <div class="muted" style="margin-top:6px"><b>روش ۱:</b> سرعت هر بازه = (LR₂−LR₁)/(ΔT) طبق رابطه ۲ استاندارد ASTM D7400؛ هر خطای ۱ ms در برداشت مستقیم در سرعت بازه ۲ متری اثر می‌گذارد. <b>روش ۲:</b> نمودار زمان–مسیر در چند لایه با خط راست برازش می‌شود و سرعت هر لایه از شیب آن به دست می‌آید؛ خطای برداشت میان چند نقطه پخش می‌شود. روش ۲ در متن استاندارد نیامده و یک روش رایج تفسیر است؛ در گزارش باید ذکر شود. در حالت «خودکار»، اگر روش ۱ هیچ بازه‌ی مشکوکی نداشته باشد همان اعمال می‌شود، وگرنه روش ۲.</div><div id="methBanner"></div>
+  <div id="layerBox">
+   <label>مرز لایه‌ها — عمق‌هایی که سرعت در آن‌ها تغییر می‌کند (m، با ویرگول)</label><input id="r_layers" dir="ltr" placeholder="خالی = پیش‌فرض ۰،۴،۸،…،۳۰">
+   <div class="btns"><button class="b alt sm" id="btnSuggest">پیشنهاد خودکار مرز لایه‌ها</button>
+   <select id="r_k" style="flex:0 0 110px"><option value="3">۳ لایه</option><option value="4" selected>۴ لایه</option><option value="5">۵ لایه</option></select></div>
+   <div class="muted" id="layerNote"></div>
+   <div class="muted"><b>مرز لایه‌ها = مرز واقعی لایه‌های خاک</b> از لاگ گمانه (مثلاً <b dir="ltr">0,8,16,22,30</b>). اگر لاگ ندارید خالی بگذارید تا پیش‌فرض <b dir="ltr">0,4,8,12,16,20,24,28,30</b> اعمال شود. استاندارد ASTM D7400 مرز لایه‌ای تعیین نمی‌کند؛ این مرزها فقط برای روش ۲ است. «پیشنهاد خودکار» اختیاری است و براساس تغییر شیب نمودار زمان–مسیر عمل می‌کند.</div>
+  </div>
+ </div>
+ <div class="card"><h2>چگالی / وزن مخصوص (γ)</h2>
+  <label>روش ورود</label>
+  <select id="r_rhomode"><option value="avg">یک مقدار میانگین برای همه عمق‌ها (مثل پروژه دشت)</option><option value="each">مقدار جداگانه برای هر عمق (دقت بیشتر)</option></select>
+  <div id="rhoAvgBox"><label>چگالی میانگین (gr/cm³)</label><input id="r_rhoavg" type="number" inputmode="decimal" step="0.01"></div>
+  <div id="rhoEachBox" style="display:none"><div class="muted" style="margin:6px 0">چگالی هر عمق (از لاگ گمانه/آزمایش‌ها). چگالی هر بازه میانگین دو سر آن است؛ خانه خالی = چگالی میانگین. مقدار بالای ۱۰ به kN/m³ و بالای ۱۰۰ به kg/m³ تفسیر و تبدیل می‌شود.</div><div class="scroll" id="rhoTable"></div></div>
+ </div>
+ <div class="card"><h2>خلاصه نتایج</h2><div id="sumBox"></div></div>
+ <div class="card"><h2>جدول نتایج</h2><div class="scroll" id="resTable"></div>
+  <div class="muted" style="margin-top:6px">Vp، Vs بر حسب m/s؛ G، E، K بر حسب MPa؛ ρ بر حسب gr/cm³. «سهم%» = سهم زمان رسید بازه در Vs30. خانه‌ی قرمز = خطا. ΔTp و ΔTs = برداشت نهایی منهای برداشت خودکار در عمق پایین بازه (ms)؛ خانه‌ی زرد = تغییر دستی.</div></div>
+ <div class="card" id="remCard"><h2>راهکار رفع خطاها</h2><div id="remBox"></div></div>
+</section>
+
+<!-- ============ CHARTS ============ -->
+<section id="s-chart">
+ <div class="charts" id="chartGrid"></div>
+ <div class="btns"><button class="b" id="btnSaveCharts">ذخیره نمودارها (تصویر)</button></div>
+</section>
+
+<!-- ============ CONTROL ============ -->
+<section id="s-ctrl">
+ <div class="card"><h2>کنترل با مطالعات پیشین منطقه</h2>
+  <div class="note"><b>فقط جنبه اطلاع‌رسانی:</b> این بخش وارد گزارش نهایی (PDF و برگه‌های نتایج) نمی‌شود و PDF و برگه‌ی کنترل جداگانه است. اگر زمانی خارج از بازه بود، اول برداشت را روی ردلرزه بازبینی کنید و فقط در صورت وجود دلیل فنی (شروع موج اشتباه، قطبیت) اصلاح و علت را ثبت کنید. تغییر عدد صرفاً برای نزدیک‌شدن به مطالعات قبلی قابل دفاع نیست.</div>
+  <div class="muted">سرعت موج برشی چند مطالعه قبلی در همین محدوده را وارد کنید. نرم‌افزار Tp و Ts مورد انتظار هر عمق را (با بازه تولرانس) می‌دهد و برداشت‌های شما را با آن‌ها مقایسه می‌کند. می‌توانید آن را قبل از آزمایش هم بگیرید و با نتیجه گزارش کنار هم بگذارید.</div>
+  <label>Vs مطالعات قبلی (m/s) — یک تا پنج عدد، با ویرگول</label><input id="c_vs" dir="ltr" inputmode="decimal" placeholder="420, 440, 430">
+  <div class="row"><div><label>ν مرجع (برای تخمین Vp)</label><input id="c_nu" type="number" inputmode="decimal" step="0.01"></div><div><label>تولرانس سرعت ± (%)</label><input id="c_tol" type="number" inputmode="decimal"></div></div>
+  <div id="c_info" style="margin-top:8px"></div>
+ </div>
+ <div class="card"><h2>زمان‌های مورد انتظار و مقایسه</h2><div class="scroll" id="c_table"></div>
+  <div class="muted" style="margin-top:6px">مورد انتظار = LR ÷ Vs مرجع (سرعت مستقیم، فرض زمین یکنواخت طبق Note 8 استاندارد). بازه = سرعت ±تولرانس (حداقل ±۱ ms برای عمق‌های کم). «سریع‌تر» یعنی موج زودتر از بازه رسیده، «کندتر» یعنی دیرتر.</div></div>
+ <div class="card" style="padding:6px"><canvas id="c_chart" style="aspect-ratio:3/4"></canvas></div>
+ <div class="btns"><button class="b" id="c_pdf">گزارش کنترل (PDF)</button><button class="b alt" id="c_img">ذخیره نمودار کنترل</button></div>
+</section>
+
+<!-- ============ EXPORT ============ -->
+<section id="s-exp">
+ <div class="card"><h2>تصویر کنترل برداشت‌ها (QC) — A4</h2>
+  <div class="muted">هر صفحه A4 شامل ۱۶ عمق است. هر ردیف: جعبه‌ی مقادیر (z، Tp، Ts میانگین) و سه ردلرزه‌ی V (P)، R (S) و L (S) با خط برداشت.</div>
+  <div class="btns"><button class="b alt" id="qcPrev">◀ صفحه قبل</button><span id="qcPg" class="pn" style="align-self:center"></span><button class="b alt" id="qcNext">صفحه بعد ▶</button></div>
+  <div class="btns"><button class="b" id="btnSaveQC">ذخیره این صفحه (PNG)</button><button class="b alt" id="btnSaveQCall">همه صفحات (PNG)</button><button class="b alt" id="btnQcPdf">QC به صورت PDF</button></div>
+  <div style="margin-top:8px"><canvas id="qcCanvas" width="10" height="10" style="width:100%;height:auto;border:1px solid #cdd"></canvas></div>
+ </div>
+ <div class="card"><h2>نمونه ریز محاسبات (A4)</h2>
+  <div class="muted">یک بازه را انتخاب کنید؛ برگه شامل مشخصات پروژه، فرمول‌ها با جایگذاری اعداد، تعریف پارامترها، روش تعیین Vs30 و نوع زمین و درصد مشارکت هر بازه است.</div>
+  <label>بازه</label><select id="sc_sel"></select>
+  <div class="btns"><button class="b" id="sc_pdf">PDF این بازه</button><button class="b alt" id="sc_pdfAll">PDF همه بازه‌ها</button></div>
+  <div class="scroll" style="margin-top:8px;background:#fff;padding:6px;border:1px solid #cdd;border-radius:8px"><div id="scBox" class="sc"></div></div>
+ </div>
+ <div class="card"><h2>خروجی‌ها</h2>
+  <div class="btns">
+   <button class="b" id="btnXlsx">خروجی اکسل (xlsx)</button>
+   <button class="b alt" id="btnCsvPicks">زمان‌ها برای فایل محاسبات (CSV)</button>
+   <button class="b alt" id="btnPdf">گزارش PDF (چاپ / ذخیره)</button>
+  </div>
+  <div class="muted" style="margin-top:8px">فایل اکسل شامل برگه‌های «Picks»، «Results»، «Control_info_only» (کنترل، فقط اطلاع‌رسانی) و «Calc_sample» (ریز محاسبات بازه انتخاب‌شده) است. برای فایل محاسبات قبلی (DownHole_Vs301)، ستون‌های Tp و Ts در CSV را در سلول‌های M و N وارد کنید.
+  برای PDF در پنجره چاپ گزینه «Save as PDF / ذخیره در Files» را انتخاب کنید.</div>
+ </div>
+</section>
+</main>
+
+<nav id="nav">
+ <button data-t="proj" class="on"><b>📋</b>پروژه</button>
+ <button data-t="data"><b>📂</b>داده‌ها</button>
+ <button data-t="pick"><b>〰️</b>برداشت</button>
+ <button data-t="res"><b>🧮</b>نتایج</button>
+ <button data-t="chart"><b>📈</b>نمودار</button>
+ <button data-t="ctrl"><b>✅</b>کنترل</button>
+ <button data-t="exp"><b>📤</b>خروجی</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box"><div id="mMsg" style="margin-bottom:12px"></div><div class="btns"><button class="b alt" id="mNo">انصراف</button><button class="b warn" id="mYes">تأیید</button></div></div></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* ===================== helpers ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const num=(v,d=2)=>v==null||!isFinite(v)?'—':(+v).toFixed(d);
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function confirmBox(msg){return new Promise(r=>{$('#mMsg').textContent=msg;$('#modal').classList.add('on');$('#mYes').onclick=()=>{$('#modal').classList.remove('on');r(true)};$('#mNo').onclick=()=>{$('#modal').classList.remove('on');r(false)}})}
+function download(name,blob){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+async function shareOrDownload(name,blob){
+  try{const f=new File([blob],name,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  download(name,blob);
+}
+
+/* ===================== state ===================== */
+const blank=()=>({proj:{name:'',loc:'',client:'',job:'',date:'',depth:30,water:'',X:1,rho:1.95,dt:1,base:2},
+  traces:{},picks:{},auto:{},rhoZ:{},rhoMode:'avg',ctrl:{vs:'',nu:0.33,tol:15},conf:{},layers:'',mode:'auto',k:4,wP:45,wS:75});
+let S=blank(), curZ=null, db=null, saveT=null;
+const key=(z,h)=>z+'|'+h;
+const tdepths=()=>[...new Set(Object.keys(S.traces).map(k=>+k.split('|')[0]))].sort((a,b)=>a-b);
+const depths=()=>[...new Set([...tdepths(),...Object.keys(S.picks).map(Number).filter(z=>{const p=S.picks[z];return p&&(p.V!=null||p.R!=null||p.L!=null)})])].sort((a,b)=>a-b);
+
+/* ---- IndexedDB ---- */
+function idb(){return new Promise((res,rej)=>{if(db)return res(db);const r=indexedDB.open('downhole-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)})}
+async function kvGet(k){try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return null}}
+async function kvSet(k,v){try{const d=await idb();return await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
+async function kvDel(k){try{const d=await idb();return await new Promise((res)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res})}catch(e){}}
+async function kvKeys(){try{const d=await idb();return await new Promise((res)=>{const q=d.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res(q.result)})}catch(e){return[]}}
+function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('current',S),700)}
+
+/* ===================== file parsing ===================== */
+function parseName(n){
+  const m=/(\d+(?:[.,]\d+)?)\s*([VRLvrl])\s*\.(?:txt|sg2|dat)$/i.exec(n.split(/[\\/]/).pop());
+  return m?{z:parseFloat(m[1].replace(',','.')),h:m[2].toUpperCase()}:null;
+}
+function parseText(txt,dt){
+  const lines=txt.split(/\r?\n/);const cols=[[],[],[]];let nc=0;
+  for(const ln of lines){const p=ln.trim().split(/[\s,;]+/);if(!p[0])continue;
+    const v=p.map(Number);if(v.some(x=>!isFinite(x)))continue;
+    nc=Math.max(nc,Math.min(3,v.length));
+    for(let i=0;i<Math.min(3,v.length);i++)cols[i].push(v[i]);}
+  if(!cols[0].length)throw new Error('داده عددی پیدا نشد');
+  const ch=[];for(let i=0;i<nc;i++)ch.push(Float64Array.from(cols[i]));
+  while(ch.length<3)ch.push(new Float64Array(ch[0].length));
+  return{ch,dt};
+}
+function parseSEG2(buf){
+  const dv=new DataView(buf);
+  if(dv.getUint16(0,true)!==0x3a55)throw new Error('فرمت SEG2 نیست');
+  const sz=dv.getUint16(4,true),nt=dv.getUint16(6,true);
+  const traces=[];let dt=null;
+  for(let i=0;i<nt;i++){
+    const t=dv.getUint32(32+4*i,true);
+    if(dv.getUint16(t,true)!==0x4422)throw new Error('بلوک ردلرزه معتبر نیست');
+    const bs=dv.getUint16(t+2,true),ds=dv.getUint32(t+4,true),ns=dv.getUint32(t+8,true),fc=dv.getUint8(t+12);
+    // strings
+    let p=t+32,end=t+bs,desc=1,chn=i+1;
+    while(p+2<=end){const L=dv.getUint16(p,true);if(L===0)break;
+      let s='';for(let k=2;k<L&&p+k<end;k++){const c=dv.getUint8(p+k);if(c===0)break;s+=String.fromCharCode(c)}
+      const m=/^(\w+)\s+(.*)$/.exec(s);if(m){if(m[1]==='DESCALING_FACTOR')desc=parseFloat(m[2]);if(m[1]==='SAMPLE_INTERVAL'&&dt==null)dt=parseFloat(m[2])*1000;if(m[1]==='CHANNEL_NUMBER')chn=parseInt(m[2])}
+      p+=L}
+    const d0=t+bs,a=new Float64Array(ns);
+    for(let k=0;k<ns;k++){
+      if(fc===1)a[k]=dv.getInt16(d0+2*k,true);else if(fc===2)a[k]=dv.getInt32(d0+4*k,true);
+      else if(fc===4)a[k]=dv.getFloat32(d0+4*k,true);else if(fc===5)a[k]=dv.getFloat64(d0+8*k,true);
+      else throw new Error('کد فرمت داده '+fc+' پشتیبانی نمی‌شود');
+      a[k]*= (isFinite(desc)&&desc?desc:1);}
+    traces.push({chn,a});
+  }
+  traces.sort((x,y)=>x.chn-y.chn);
+  const ch=traces.slice(0,3).map(x=>x.a);while(ch.length<3)ch.push(new Float64Array(ch[0].length));
+  return{ch,dt:dt||S.proj.dt};
+}
+async function inflateRaw(u8){
+  const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8);w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+async function readZip(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);let e=u8.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('ZIP معتبر نیست');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    let name='';const nb=u8.subarray(p+46,p+46+nl);try{name=new TextDecoder('utf-8').decode(nb)}catch(_){name=String.fromCharCode(...nb)}
+    p+=46+nl+xl+cl;
+    if(name.endsWith('/'))continue;
+    const lnl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true),ds=lo+30+lnl+lxl;
+    const raw=u8.subarray(ds,ds+csz);
+    out.push({name,data:meth===0?raw.slice().buffer:(await inflateRaw(raw)).buffer});
+  }
+  return out;
+}
+async function importFiles(files){
+  const items=[];let bad=0;
+  for(const f of files){
+    const buf=await f.arrayBuffer();
+    if(/\.zip$/i.test(f.name)){try{(await readZip(buf)).forEach(x=>items.push(x))}catch(e){bad++}}
+    else items.push({name:f.name,data:buf});
+  }
+  let ok=0,skip=[],fmt={txt:0,sg2:0};
+  const hasSG=items.some(x=>/\.sg2$/i.test(x.name));
+  for(const it of items){
+    const pn=parseName(it.name);if(!pn){if(/\.(txt|sg2)$/i.test(it.name))skip.push(it.name);continue}
+    try{
+      const isSG=/\.sg2$/i.test(it.name)||new DataView(it.data).getUint16(0,true)===0x3a55;
+      // if both txt and sg2 provided for same trace, keep txt unless missing
+      let tr;
+      if(isSG){tr=parseSEG2(it.data);fmt.sg2++}
+      else{tr=parseText(new TextDecoder().decode(it.data),+S.proj.dt||1);fmt.txt++}
+      const k=key(pn.z,pn.h);
+      if(S.traces[k]&&isSG&&!(/\.sg2$/i.test(it.name)&&S.traces[k].src==='txt'&&false)){/* replace */}
+      S.traces[k]={ch:tr.ch,dt:tr.dt,src:isSG?'sg2':'txt',name:it.name};
+      ok++;
+    }catch(e){bad++;skip.push(it.name+' ('+e.message+')')}
+  }
+  const zs=depths();if(zs.length&&(curZ==null||!zs.includes(curZ)))curZ=zs[0];
+  $('#impStatus').innerHTML=`<span class="tag ok">${fa(ok)} فایل خوانده شد</span> `+(skip.length?`<span class="tag bad">${fa(skip.length)} فایل رد شد</span><div class="muted">${skip.slice(0,6).join('، ')}</div>`:'')+`<div class="muted">TXT: ${fa(fmt.txt)} | SG2: ${fa(fmt.sg2)}</div>`;
+  if(ok){toast('فایل‌ها بارگذاری شد');autoAll(true);}
+  renderAll();scheduleSave();
+}
+
+/* ===================== signal / auto pick ===================== */
+function seg(arr,dt,tmax){const n=Math.min(arr.length-1,Math.round(tmax/dt));return arr.subarray(0,n+1)}
+function median(a){const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]}
+/* first-break: first prominent extremum, backtrack along its flank to baseline (sub-sample) */
+function autoPick(x,dt,tmax,base,tmin,fr){
+  const s=seg(x,dt,tmax);if(s.length<8)return null;
+  const i0=Math.max(0,Math.floor((tmin||0)/dt));
+  const nb=Math.max(2,Math.round((base||2)/dt)),med=median(s);
+  let y=Float64Array.from(s,v=>v-med);
+  // light smoothing (3-pt)
+  const sm=new Float64Array(y.length);for(let i=0;i<y.length;i++){sm[i]=(y[Math.max(0,i-1)]+2*y[i]+y[Math.min(y.length-1,i+1)])/4}
+  let m=0;for(let i=i0;i<sm.length;i++)m=Math.max(m,Math.abs(sm[i]));if(!m)return null;
+  // noise level from pre-arrival
+  const thr=(fr||0.3)*m;
+  let ip=-1;
+  for(let i=Math.max(1,i0);i<sm.length-1;i++){
+    const a=Math.abs(sm[i]);
+    if(a>=thr&&a>=Math.abs(sm[i-1])&&a>=Math.abs(sm[i+1])){ip=i;break}
+  }
+  if(ip<0)return null;
+  const sg=Math.sign(sm[ip]),pk=Math.abs(sm[ip]);
+  // walk back while amplitude decreasing and same sign
+  let j=ip;while(j>i0&&sg*sm[j-1]>0&&Math.abs(sm[j-1])<=Math.abs(sm[j])+1e-9)j--;
+  // flank between 20% and 80% of peak
+  const f=(lv)=>{for(let i=ip;i>j;i--){const a=sg*sm[i],b=sg*sm[i-1];if(b<=lv*pk&&a>=lv*pk)return(i-1)+(lv*pk-b)/(a-b);}return null};
+  const t20=f(0.2),t80=f(0.8);
+  let t;
+  if(t20!=null&&t80!=null&&t80>t20+1e-6){const sl=0.6*pk/(t80-t20);t=t20-0.2*pk/sl}
+  else t=j;
+  return Math.max(0,Math.round(t*dt*10)/10);
+}
+function sChannel(tr,tmax){ // pick the horizontal channel with larger energy in window
+  let best=1,be=-1;for(const c of [1,2]){const s=seg(tr.ch[c],tr.dt,tmax),md=median(s);let e=0;for(const v of s)e+=(v-md)*(v-md);if(e>be){be=e;best=c}}return best}
+function autoHit(z,h){
+  const tr=S.traces[key(z,h)];if(!tr)return null;
+  if(h==='V')return autoPick(tr.ch[0],tr.dt,S.wP,S.proj.base);
+  const pv=(S.picks[z]||{}).V??(S.auto[z]||{}).V,tmin=pv!=null?pv*1.15+0.5:0;
+  const tR=S.traces[key(z,'R')],tL=S.traces[key(z,'L')];
+  if(tR&&tL&&tR.ch[0].length===tL.ch[0].length){ // R-L difference: S doubles (polarity reversal), P/noise cancel
+    let best=null,be=-1;
+    for(const c of [1,2]){const d=Float64Array.from(tR.ch[c],(v,i)=>(v-tL.ch[c][i])/2),sg=seg(d,tR.dt,S.wS);let e=0;for(let i=Math.floor(tmin/tR.dt);i<sg.length;i++)e+=sg[i]*sg[i];if(e>be){be=e;best=d}}
+    return autoPick(best,tR.dt,S.wS,S.proj.base,tmin,0.2);
+  }
+  return autoPick(tr.ch[sChannel(tr,S.wS)],tr.dt,S.wS,S.proj.base,tmin);
+}
+function autoAll(onlyMissing){
+  const ks=Object.keys(S.traces).sort((a,b)=>(a.endsWith('|V')?0:1)-(b.endsWith('|V')?0:1));
+  for(const k of ks){const [zs,h]=k.split('|'),z=+zs;
+    const a=autoHit(z,h);(S.auto[z]=S.auto[z]||{})[h]=a;
+    S.picks[z]=S.picks[z]||{};
+    if(!onlyMissing||S.picks[z][h]==null)S.picks[z][h]=a;}
+}
+
+/* ===================== trace plotting ===================== */
+const CH_COL=['#222','#6b6b6b','#a5a5a5'], HCOL={V:'#d62728',R:'#1f77b4',L:'#2ca02c'};
+function plotTrace(cv,tr,xmax,pick,auto,col,opt={}){
+  const dpr=opt.dpr||Math.min(2,window.devicePixelRatio||1);
+  const W=opt.w||cv.clientWidth||320,H=opt.h||170;
+  cv.width=W*dpr;cv.height=H*dpr;if(!opt.w){cv.style.height=H+'px'}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.direction='ltr';g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const L=opt.noAxis?4:26,R=6,T=14,B=opt.noAxis?4:16,pw=W-L-R,ph=H-T-B;
+  const X=t=>L+t/xmax*pw;
+  g.strokeStyle='#e4ebed';g.lineWidth=1;g.fillStyle='#667';g.font=(opt.fs||10)+'px sans-serif';g.textAlign='center';
+  const step=xmax>60?10:5;
+  for(let t=0;t<=xmax;t+=step){g.beginPath();g.moveTo(X(t),T);g.lineTo(X(t),T+ph);g.stroke();if(!opt.noAxis)g.fillText(t,X(t),H-3)}
+  if(tr){
+    const n=Math.min(tr.ch[0].length-1,Math.round(xmax/tr.dt));
+    for(let c=0;c<3;c++){
+      const a=tr.ch[c],md=median(a.subarray(0,n+1));let m=0;for(let i=0;i<=n;i++)m=Math.max(m,Math.abs(a[i]-md));if(!m)m=1;
+      const y0=T+ph*(c+0.5)/3,amp=ph/3*0.46;
+      g.strokeStyle=CH_COL[c];g.lineWidth=1;g.beginPath();
+      for(let i=0;i<=n;i++){const x=X(i*tr.dt),y=y0-(a[i]-md)/m*amp;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+      if(!opt.noAxis){g.fillStyle='#889';g.textAlign='right';g.fillText('CH'+(c+1),L-3,y0+3)}
+    }
+  }
+  if(auto!=null&&!opt.noAuto){g.fillStyle='#555';g.beginPath();g.moveTo(X(auto),T-1);g.lineTo(X(auto)-4,T-8);g.lineTo(X(auto)+4,T-8);g.fill()}
+  if(pick!=null){
+    g.strokeStyle=col;g.lineWidth=opt.lw||2;g.beginPath();g.moveTo(X(pick),T-2);g.lineTo(X(pick),T+ph);g.stroke();
+    g.fillStyle=col;g.font='bold '+((opt.fs||10)+1)+'px sans-serif';const _th=opt.fs?opt.fs*7:95;g.textAlign=X(pick)>W-_th?'right':'left';
+    g.fillText(opt.label?opt.label+'='+pick:pick+' ms',X(pick)+(X(pick)>W-_th?-4:4),T+9);
+  }
+  return {L,pw,xmax};
+}
+
+/* ===================== pick UI ===================== */
+function renderChips(){
+  const zs=depths(),el=$('#depthChips');
+  el.innerHTML=zs.map(z=>{const p=S.picks[z]||{},done=!!(S.conf||{})[z];
+    return `<button class="chip ${z===curZ?'on':''} ${done?'done':''}" data-z="${z}"><bdi dir="ltr">${z} m</bdi></button>`}).join('')||'<span class="muted">ابتدا فایل‌ها را در تب «داده‌ها» وارد کنید.</span>';
+  $$('#depthChips .chip').forEach(b=>b.onclick=()=>{curZ=+b.dataset.z;renderPick()});
+  const on=el.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+const HN={V:'ضربه عمودی (موج P)',R:'ضربه راست (موج S)',L:'ضربه چپ (موج S)'};
+function renderPick(){
+  renderChips();const box=$('#hits');box.innerHTML='';
+  if(curZ==null){$('#pickSum').innerHTML='';return}
+  if(!['V','R','L'].some(h=>S.traces[key(curZ,h)])){box.innerHTML='<div class="card"><b>این عمق دستی وارد شده است</b><div class="muted">فایل موجی برای آن بارگذاری نشده؛ مقادیر Tp و Ts در تب «داده‌ها» (جدول ردیف‌های ثبت‌شده) قابل ویرایش است.</div></div>';renderSum();return}
+  for(const h of ['V','R','L']){
+    const tr=S.traces[key(curZ,h)];
+    const d=document.createElement('div');d.className='card hit';
+    const p=(S.picks[curZ]||{})[h],a=(S.auto[curZ]||{})[h];
+    d.innerHTML=`<div class="top"><b>${HN[h]}</b><span class="pn" id="pv_${h}">${p!=null?p.toFixed(1)+' ms':'—'}</span></div>
+      ${tr?`<canvas id="cv_${h}"></canvas><div class="top" style="margin-top:4px"><span class="muted">خودکار: <span class="pn">${a!=null?a.toFixed(1):'—'}</span> ms</span>
+      <span class="nudge"><button data-n="-0.5">−۰٫۵</button> <button data-n="-0.1">−۰٫۱</button> <button data-n="0.1">+۰٫۱</button> <button data-n="0.5">+۰٫۵</button> <button data-n="auto">خودکار</button> <button data-n="clr">حذف</button></span></div>`
+      :'<div class="muted">فایل این ضربه بارگذاری نشده است.</div>'}`;
+    box.appendChild(d);
+    if(!tr)continue;
+    const cv=d.querySelector('canvas'),xmax=h==='V'?S.wP:S.wS;
+    const draw=()=>{const pk=(S.picks[curZ]||{})[h],au=(S.auto[curZ]||{})[h];plotTrace(cv,tr,xmax,pk,au,HCOL[h]);$('#pv_'+h).textContent=pk!=null?pk.toFixed(1)+' ms':'—'};
+    draw();
+    const setFromEvent=ev=>{const r=cv.getBoundingClientRect();const L=26,R=6,pw=r.width-L-R;
+      let t=(ev.clientX-r.left-L)/pw*xmax;t=Math.max(0,Math.min(xmax,t));t=Math.round(t*10)/10;
+      (S.picks[curZ]=S.picks[curZ]||{})[h]=t;draw();scheduleSave();};
+    let drag=false;
+    cv.addEventListener('pointerdown',ev=>{drag=true;cv.setPointerCapture(ev.pointerId);setFromEvent(ev)});
+    cv.addEventListener('pointermove',ev=>{if(drag)setFromEvent(ev)});
+    cv.addEventListener('pointerup',()=>{drag=false;renderSum();renderChips()});
+    d.querySelectorAll('.nudge button').forEach(b=>b.onclick=()=>{
+      const n=b.dataset.n;S.picks[curZ]=S.picks[curZ]||{};
+      if(n==='auto')S.picks[curZ][h]=(S.auto[curZ]||{})[h]??null;
+      else if(n==='clr')S.picks[curZ][h]=null;
+      else{const c=S.picks[curZ][h]??(S.auto[curZ]||{})[h]??0;S.picks[curZ][h]=Math.max(0,Math.round((c+ +n)*10)/10)}
+      draw();renderSum();renderChips();scheduleSave()});
+  }
+  renderSum();
+}
+function pkv(z,h,src){if(src==='auto'&&S.traces[key(z,h)])return (S.auto[z]||{})[h];return (S.picks[z]||{})[h]}
+function tsOf(z,src){const v=['R','L'].map(h=>pkv(z,h,src)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null}
+function renderSum(){
+  if(curZ==null)return;
+  const _z=curZ;const _R=compute();const live=_R.ok?`<div class="kv"><span>Vs30 با برداشت‌های فعلی</span><b class="pn">${Math.round(_R.vs30)} m/s — تیپ ${_R.cls}</b></div><div class="kv"><span>عمق‌های بازبینی‌شده</span><b>${fa(Object.keys(S.conf||{}).filter(z=>S.conf[z]).length)} از ${fa(depths().length)}</b></div>`:'';const p=S.picks[curZ]||{},ts=tsOf(curZ);
+  $('#pickSum').innerHTML=live+`<div class="kv"><span>Tp (P)</span><b class="pn">${p.V!=null?p.V.toFixed(2):'—'} ms</b></div>
+   <div class="kv"><span>Ts راست / چپ</span><b class="pn">${p.R!=null?p.R.toFixed(1):'—'} / ${p.L!=null?p.L.toFixed(1):'—'} ms</b></div>
+   <div class="kv"><span>Ts (میانگین)</span><b class="pn">${ts!=null?ts.toFixed(2):'—'} ms</b></div>
+   <div class="kv"><span>چگالی γ این عمق (gr/cm³)</span><input id="pk_rho" inputmode="decimal" value="${S.rhoZ[curZ]??''}" placeholder="${S.rhoMode==='each'?'میانگین':'—'}" style="width:90px;padding:3px 6px;text-align:center"></div>
+   ${p.R!=null&&p.L!=null&&Math.abs(p.R-p.L)>4?'<div class="muted" style="color:var(--bad)">اختلاف برداشت راست و چپ بیش از ۴ میلی‌ثانیه است؛ بررسی شود.</div>':''}`;
+  const pr=$('#pk_rho');if(pr)pr.onchange=()=>{const v=normRho(pr.value);if(v){S.rhoZ[_z]=v;S.rhoMode='each';toast('چگالی این عمق ثبت شد (حالت: جداگانه)')}else delete S.rhoZ[_z];scheduleSave()};
+}
+
+/* ===================== calculation ===================== */
+function solve(A,b){ // gaussian elimination
+  const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;
+    [M[i],M[p]]=[M[p],M[i]];if(Math.abs(M[i][i])<1e-12)return null;
+    for(let r=i+1;r<n;r++){const f=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c]}}
+  const x=new Array(n);for(let i=n-1;i>=0;i--){let s=M[i][n];for(let c=i+1;c<n;c++)s-=M[i][c]*x[c];x[i]=s/M[i][i]}return x}
+function hingeFit(lr,t,knotsLR){
+  const rows=lr.map(x=>[1,x,...knotsLR.map(k=>Math.max(x-k,0))]),m=rows[0].length;
+  const AtA=Array.from({length:m},()=>new Array(m).fill(0)),Atb=new Array(m).fill(0);
+  rows.forEach((r,i)=>{for(let a=0;a<m;a++){Atb[a]+=r[a]*t[i];for(let b=0;b<m;b++)AtA[a][b]+=r[a]*r[b]}});
+  const c=solve(AtA,Atb);if(!c)return null;
+  const fit=rows.map(r=>r.reduce((s,v,i)=>s+v*c[i],0));
+  return{fit,sse:fit.reduce((s,v,i)=>s+(v-t[i])**2,0)};
+}
+function dataset(src){
+  const X=+S.proj.X||0,zs=depths().filter(z=>pkv(z,'V',src)!=null&&tsOf(z,src)!=null);
+  return{zs,lr:zs.map(z=>Math.hypot(z,X)),tp:zs.map(z=>pkv(z,'V',src)),ts:zs.map(z=>tsOf(z,src))};
+}
+function parseLayers(zs){
+  const lo=zs[0],hi=zs[zs.length-1];
+  if(!(S.layers||'').trim()){const r=[];for(let v=4;v<hi;v+=4)if(v>lo)r.push(v);return r}
+  const raw=fixDigits(S.layers).split(/[,،\s]+/).map(Number).filter(v=>isFinite(v)&&v>0);
+  return [...new Set(raw)].filter(v=>v>lo&&v<hi).sort((a,b)=>a-b);
+}
+function normRho(v){v=+v;if(!(v>0))return null;if(v>100)v/=1000;else if(v>10)v/=9.81;return Math.round(v*1000)/1000}
+function rhoFor(z0,z1){const avg=+S.proj.rho||1.95;if(S.rhoMode!=='each')return avg;
+  const a=S.rhoZ[z0],b=S.rhoZ[z1],v=[a,b].filter(x=>x>0);return v.length?Math.round(v.reduce((p,q)=>p+q)/v.length*1000)/1000:avg}
+function compute(src,forceMode){
+  const mode0=forceMode||S.mode;
+  if(mode0==='auto'){
+    const a=compute(src,'raw');
+    if(!a.ok){a.method='raw';return a}
+    const nb=a.iv.filter(r=>!r.ok&&!r.ext);
+    if(!nb.length||a.D.zs.length<4){a.method='raw';a.why='روش ۱ (تفاضل مستقیم ASTM) بدون هیچ بازه‌ی مشکوک بود و اعمال شد.';return a}
+    const b=compute(src,'smooth');
+    if(b.ok){b.method='smooth';b.rawBad=nb;const nb2=b.iv.filter(r=>!r.ok&&!r.ext).length;
+      b.why='روش ۱ در '+nb.length+' بازه خطای فیزیکی داشت ('+nb.map(r=>r.z0+'–'+r.z1+' m').join('، ')+') و روش ۲ (هموارسازی لایه‌ای) اعمال شد'+(nb2?'؛ هنوز '+nb2+' بازه مشکوک ماند.':'؛ پس از آن بازه‌ی مشکوکی نماند.');return b}
+    a.method='raw';a.why='هموارسازی ممکن نبود؛ روش ۱ اعمال شد.';return a}
+  const D=dataset(src),n=D.zs.length,X=+S.proj.X||0;
+  if(n<2)return{D,ok:false};
+  let tp=D.tp,ts=D.ts,fitInfo=null,knots=[];
+  if(mode0==='smooth'&&n>=4){
+    knots=parseLayers(D.zs);
+    const kl=knots.map(k=>Math.hypot(k,X));
+    const a=hingeFit(D.lr,D.tp,kl),b=hingeFit(D.lr,D.ts,kl);
+    if(a&&b){tp=a.fit.map(v=>Math.round(v*100)/100);ts=b.fit.map(v=>Math.round(v*100)/100);
+      fitInfo={maxP:Math.max(...tp.map((v,i)=>Math.abs(v-D.tp[i]))),maxS:Math.max(...ts.map((v,i)=>Math.abs(v-D.ts[i]))),
+        rmsP:Math.sqrt(a.sse/n),rmsS:Math.sqrt(b.sse/n)}}
+  }
+  const iv=[];
+  for(let k=0;k<n-1;k++){
+    const dl=D.lr[k+1]-D.lr[k],dp=tp[k+1]-tp[k],ds=ts[k+1]-ts[k],H=D.zs[k+1]-D.zs[k];
+    const rho=rhoFor(D.zs[k],D.zs[k+1]);
+    const r={z0:D.zs[k],z1:D.zs[k+1],H,rho,flag:[]};
+    r.Vp=dp>0?dl/dp*1000:null;r.Vs=ds>0?dl/ds*1000:null;
+    if(r.Vs==null)r.flag.push('ΔTs≤0');
+    if(r.Vp==null)r.flag.push('ΔTp≤0');
+    if(r.Vp&&r.Vs){
+      const q=r.Vp/r.Vs;
+      if(q>1){r.nu=(r.Vp**2-2*r.Vs**2)/(2*(r.Vp**2-r.Vs**2))}
+      if(q<=1.4143)r.flag.push('Vp/Vs<√2');
+      else if(r.nu>0.499)r.flag.push('ν≥0.5');
+    }
+    if(r.Vs){r.G=rho*r.Vs**2/1000}
+    if(r.G!=null&&r.nu!=null&&r.nu>-1&&r.nu<0.5){r.E=2*r.G*(1+r.nu);r.K=r.E/(3*(1-2*r.nu))}
+    r.ok=!r.flag.length;iv.push(r);
+  }
+  // if the test stops above 30 m: remaining thickness assumed equal to the last valid layer
+  const lastOk=[...iv].reverse().find(r=>r.Vs&&r.ok);const tp2=[...tp],ts2=[...ts];let extFrom=null;
+  if(lastOk&&D.zs[n-1]<30-1e-9){
+    let zc=D.zs[n-1],lrc=D.lr[n-1],tpc=tp[n-1],tsc=ts[n-1];const st=lastOk.H||2;extFrom=zc;
+    while(zc<30-1e-9){const z1=Math.min(zc+st,30),lr1=Math.hypot(z1,X),dl=lr1-lrc;
+      tsc+=dl/lastOk.Vs*1000;if(lastOk.Vp)tpc+=dl/lastOk.Vp*1000;
+      iv.push(Object.assign({},lastOk,{z0:zc,z1,H:z1-zc,ext:true,flag:[],ok:true}));
+      tp2.push(Math.round(tpc*100)/100);ts2.push(Math.round(tsc*100)/100);zc=z1;lrc=lr1}
+  }
+  // Vs30: harmonic average over valid intervals down to 30 m
+  let Hs=0,Ts=0,cover=0,bad=0;
+  for(const r of iv){const h=Math.max(0,Math.min(r.z1,30)-Math.min(r.z0,30));r.h30=h;r.t30=null;if(h<=0)continue;
+    if(r.Vs){Hs+=h;Ts+=h/r.Vs;r.t30=h/r.Vs}else bad++;cover+=h}
+  const vs30=Ts?Hs/Ts:null;
+  iv.forEach(r=>{r.pT=r.t30!=null&&Ts?r.t30/Ts*100:null;r.pH=r.t30!=null&&Hs?r.h30/Hs*100:null});
+  const maxZ=D.zs[n-1];
+  const cls=vs30==null?'—':vs30>750?'I':vs30>=375?'II':vs30>=175?'III':'IV';
+  return{D,ok:true,method:mode0,why:'',tp:tp2,ts:ts2,extFrom,iv,fitInfo,knots,vs30,cls,cover,bad,maxZ,Hs,Ts};
+}
+function suggestLayers(K){
+  const D=dataset(),n=D.zs.length,X=+S.proj.X||0;if(n<6)return null;
+  const cand=[];for(let i=2;i<=n-3;i++)cand.push(i);
+  let best=null,bestOK=null;
+  const comb=(start,left,cur)=>{
+    if(!left){
+      const kn=cur.map(i=>Math.hypot(D.zs[i],X));
+      const a=hingeFit(D.lr,D.tp,kn),b=hingeFit(D.lr,D.ts,kn);if(!a||!b)return;
+      const sse=a.sse+b.sse;let ok=true;
+      const idx=[0,...cur,n-1];
+      for(let l=0;l<idx.length-1;l++){
+        const dl=D.lr[idx[l+1]]-D.lr[idx[l]],vp=dl/(a.fit[idx[l+1]]-a.fit[idx[l]])*1000,vs=dl/(b.fit[idx[l+1]]-b.fit[idx[l]])*1000;
+        if(!(vp>0&&vs>0&&vp/vs>1.5&&vp/vs<2.6))ok=false}
+      // enforce min 2 intervals per layer
+      for(let l=0;l<idx.length-1;l++)if(idx[l+1]-idx[l]<2)return;
+      if(!best||sse<best.sse)best={sse,cur:[...cur]};
+      if(ok&&(!bestOK||sse<bestOK.sse))bestOK={sse,cur:[...cur]};
+      return}
+    for(let i=start;i<cand.length;i++){cur.push(cand[i]);comb(i+1,left-1,cur);cur.pop()}
+  };
+  comb(0,K-1,[]);
+  const pick=bestOK||best;if(!pick)return null;
+  return{layers:[D.zs[0],...pick.cur.map(i=>D.zs[i]),D.zs[n-1]],physical:!!bestOK};
+}
+
+/* ===================== results UI ===================== */
+function remedyHtml(r,i,R){
+  const q=r.Vp&&r.Vs?r.Vp/r.Vs:null,f=v=>v==null?'—':v.toFixed(1),out=[];
+  const zz=`عمق ${r.z0}–${r.z1} m`;
+  for(const fl of r.flag){
+    if(fl==='ΔTs≤0')out.push(`<b>${zz} — ΔTs ≤ 0:</b> Ts در ${r.z1} m (${f(R.ts[i+1])}) از ${r.z0} m (${f(R.ts[i])}) بیشتر نشده است (سرعت بی‌نهایت/منفی). <u>راهکار:</u> ردلرزه‌ی R و L هر دو عمق را در تب «برداشت» باز کنید؛ قطبیت (وارونگی فاز R و L) و شروع واقعی موج S را بررسی کنید. معمولاً Ts عمق ${r.z1} زودتر یا Ts عمق ${r.z0} دیرتر برداشت شده است. اگر برداشت درست است، روش ۲ را به کار ببرید.`);
+    else if(fl==='ΔTp≤0')out.push(`<b>${zz} — ΔTp ≤ 0:</b> Tp در ${r.z1} m (${f(R.tp[i+1])}) از ${r.z0} m (${f(R.tp[i])}) بیشتر نشده است. <u>راهکار:</u> شروع موج P (کانال عمودی، ضربه V) را در دو عمق بازبینی کنید؛ احتمالاً Tp عمق ${r.z1} زود یا عمق ${r.z0} دیر برداشت شده است.`);
+    else if(fl==='Vp/Vs<√2')out.push(`<b>${zz} — Vp/Vs=${q?q.toFixed(2):'—'} (کمتر از √2، یعنی ν منفی):</b> Tp در این بازه دیر یا Ts زود برداشت شده؛ در بازه ۲ متری خطای ۱ ms هم کافی است. <u>راهکار:</u> Tp عمق ${r.z1} (یا Ts عمق ${r.z0}) را روی ردلرزه بازبینی کنید؛ اگر شروع موج واضح نیست روش ۲ (هموارسازی) خطای تصادفی ۱ ms را میان چند عمق پخش می‌کند.`);
+    else if(fl==='ν≥0.5')out.push(`<b>${zz} — ν ≥ 0.5 (Vp/Vs=${q?q.toFixed(2):'—'}):</b> Tp در این بازه زود یا Ts دیر برداشت شده است (یا خاک اشباع با Vp نزدیک موج آب). <u>راهکار:</u> Tp عمق ${r.z0} و Ts عمق ${r.z1} را بازبینی کنید؛ در خاک بدون آب زیرزمینی ν نزدیک ۰٫۵ نامعقول است. در صورت ابهام روش ۲ را به کار ببرید.`);
+  }
+  return out.join('<br>');
+}
+function renderRes(){
+  syncRho();
+  $('#r_mode').value=S.mode;$('#layerBox').style.display=(S.mode==='smooth'||S.mode==='auto')?'block':'none';
+  const R=compute();
+  if(!R.ok){$('#sumBox').innerHTML='<div class="muted">حداقل دو عمق با برداشت P و S لازم است.</div>';$('#resTable').innerHTML='';$('#remCard').style.display='none';$('#methBanner').innerHTML='';return}
+  $('#r_layers').value=S.layers||'';
+  const used=[R.D.zs[0],...(R.knots.length?R.knots:parseLayers(R.D.zs)),R.D.zs[R.D.zs.length-1]];
+  const ln=$('#layerNote');ln.innerHTML=`مرزهای مورد استفاده (${(S.layers||'').trim()?'واردشده':'پیش‌فرض ۴ متری'}): <bdi dir="ltr">${used.join(', ')}</bdi>`+(R.method==='smooth'&&R.fitInfo?`<br>انحراف زمان‌های هموارشده از برداشت: P حداکثر <bdi dir="ltr">${R.fitInfo.maxP.toFixed(1)} ms</bdi> (RMS <bdi dir="ltr">${R.fitInfo.rmsP.toFixed(2)}</bdi>)، S حداکثر <bdi dir="ltr">${R.fitInfo.maxS.toFixed(1)} ms</bdi> (RMS <bdi dir="ltr">${R.fitInfo.rmsS.toFixed(2)}</bdi>). کمتر از حدود ۲ ms در حد دقت نمونه‌برداری (۱ ms) است.`:'');
+  const meth=S.mode==='auto'?R.why:(R.method==='smooth'?'روش ۲ (هموارسازی لایه‌ای) به انتخاب شما اعمال شد.':'روش ۱ (تفاضل مستقیم ASTM) به انتخاب شما اعمال شد.');
+  $('#methBanner').innerHTML=`<div class="note" style="margin-top:8px"><b>روش اعمال‌شده: ${mdesc(R.method)}</b><br>${meth}</div>`;
+  const nbad=R.iv.filter(r=>!r.ok&&!r.ext).length;
+  const hasAuto=Object.keys(S.auto||{}).length>0;
+  let Ra=null,nchg=0;
+  if(hasAuto){Ra=compute('auto',R.method);
+    depths().forEach(z=>{const a=pkv(z,'V','auto'),b=pkv(z,'V'),c=tsOf(z,'auto'),d=tsOf(z);if((a!=null&&b!=null&&Math.abs(b-a)>0.05)||(c!=null&&d!=null&&Math.abs(d-c)>0.05))nchg++})}
+  const dlt=(a,b)=>a==null||b==null?null:b-a;
+  $('#sumBox').innerHTML=`<div class="kv"><span>Vs30 (سرعت موج برشی متوسط ۳۰ متر)</span><span><span class="big">${R.vs30?Math.round(R.vs30):'—'}</span> m/s</span></div>
+   <div class="kv"><span>نوع زمین (استاندارد ۲۸۰۰ ویرایش ۴)</span><b style="direction:ltr">تیپ ${R.cls}</b></div>
+   ${Ra&&Ra.ok?`<div class="kv"><span>Vs30 با برداشت خودکار ← نهایی</span><b dir="ltr">${Math.round(Ra.vs30)} (${Ra.cls}) → ${Math.round(R.vs30)} (${R.cls}) &nbsp;[${((R.vs30/Ra.vs30-1)*100).toFixed(1)}%]</b></div><div class="kv"><span>عمق‌های اصلاح‌شده دستی</span><b>${fa(nchg)}</b></div>`:''}
+   <div class="kv"><span>عمق پوشش داده‌ها</span><b>${fa(R.maxZ)} m ${R.maxZ<30?'<span class="tag bad">کمتر از ۳۰ متر</span>':''}</b></div>
+   ${R.extFrom!=null?`<div class="kv"><span>عمق ${fa(R.extFrom)} تا ۳۰ متر</span><span class="tag">فرض: مشابه آخرین لایه</span></div>`:''}
+   <div class="kv"><span>بازه‌های مشکوک</span><b>${nbad?`<span class="tag bad">${fa(nbad)} از ${fa(R.iv.length)}</span>`:'<span class="tag ok">هیچ</span>'}</b></div>`;
+  const rows=R.iv.map((r,i)=>{
+    const c=(v,d)=>`<td ${r.ok?'':'class="bad"'}>${v==null?'—':v.toFixed(d)}</td>`;
+    let dc='';if(hasAuto){const a=r.ext?null:dlt(pkv(r.z1,'V','auto'),pkv(r.z1,'V')),b=r.ext?null:dlt(tsOf(r.z1,'auto'),tsOf(r.z1));
+      const dd=v=>`<td ${v!=null&&Math.abs(v)>0.05?'class="chg"':''}>${v==null?'—':(v>0?'+':'')+v.toFixed(1)}</td>`;dc=dd(a)+dd(b)}
+    return `<tr ${r.ext?'style="color:#7a8a90;font-style:italic"':''}><td>${r.z0}-${r.z1}</td><td>${num(R.tp[i],2)}</td><td>${num(R.ts[i],2)}</td>${dc}${c(r.Vp,0)}${c(r.Vs,0)}<td>${r.rho}</td>${c(r.nu,2)}${c(r.G,0)}${c(r.E,0)}${c(r.K,0)}<td>${r.pT!=null?r.pT.toFixed(1):'—'}</td><td>${r.ext?'فرضی':r.ok?'✓':r.flag.join(' ')}</td></tr>`}).join('');
+  $('#resTable').innerHTML=`<table><thead><tr><th>عمق</th><th>Tp</th><th>Ts</th>${hasAuto?'<th>ΔTp</th><th>ΔTs</th>':''}<th>Vp</th><th>Vs</th><th>ρ</th><th>ν</th><th>G</th><th>E</th><th>K</th><th>سهم%</th><th>QC</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const rm=R.iv.map((r,i)=>(!r.ok&&!r.ext)?`<div class="rem">${remedyHtml(r,i,R)}</div>`:'').join('');
+  $('#remCard').style.display='block';
+  $('#remBox').innerHTML=rm?rm+'<div class="muted">اصلاح فقط وقتی قابل دفاع است که روی ردلرزه دلیل فنی داشته باشد؛ هر تغییر در ستون Δ جدول نمایش داده می‌شود.</div>':'<span class="tag ok">هیچ بازه‌ی مشکوکی وجود ندارد.</span>';
+}
+function mdesc(m){return m==='smooth'?'روش ۲ (هموارسازی لایه‌ای)':'روش ۱ (تفاضل مستقیم ASTM D7400)'}
+
+/* ===================== charts ===================== */
+function chartDraw(cv,spec,W,H,dpr){
+  dpr=dpr||Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.direction='ltr';g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const L=44,R=12,T=46,B=12,pw=W-L-R,ph=H-T-B,zmax=36;
+  const X=v=>L+(v-spec.x0)/(spec.x1-spec.x0)*pw,Y=z=>T+z/zmax*ph;
+  g.font='11px sans-serif';g.fillStyle='#223';g.textAlign='center';g.fillText(spec.title,W/2,13);
+  g.strokeStyle='#dde5e8';g.lineWidth=1;g.fillStyle='#556';
+  for(let t=spec.x0;t<=spec.x1+1e-9;t+=spec.dx){g.beginPath();g.moveTo(X(t),T);g.lineTo(X(t),T+ph);g.stroke();g.fillText(+t.toFixed(3),X(t),T-5)}
+  g.textAlign='right';for(let z=0;z<=zmax;z+=2){g.beginPath();g.moveTo(L,Y(z));g.lineTo(L+pw,Y(z));g.strokeStyle='#f0f3f4';g.stroke();g.fillText(z,L-5,Y(z)+4)}
+  g.strokeStyle='#4472C4';g.strokeRect(L,T,pw,ph);
+  g.save();g.translate(11,T+ph/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('Depth (m)',0,0);g.restore();
+  (spec.bands||[]).forEach(bd=>{g.fillStyle=bd.fill;g.beginPath();bd.lo.forEach((p,i)=>i?g.lineTo(X(p.x),Y(p.z)):g.moveTo(X(p.x),Y(p.z)));[...bd.hi].reverse().forEach(p=>g.lineTo(X(p.x),Y(p.z)));g.closePath();g.fill()});
+  for(const s of spec.series){
+    g.strokeStyle=s.c;g.lineWidth=2;g.setLineDash(s.dash||[]);g.beginPath();let pen=false;
+    if(s.step){s.step.forEach((r,i)=>{if(r.v==null||!isFinite(r.v)){pen=false;return}
+        const v=Math.min(Math.max(r.v,spec.x0),spec.x1);const x=X(v);
+        if(!pen){g.moveTo(x,Y(r.z0));pen=true}else g.lineTo(x,Y(r.z0));g.lineTo(x,Y(r.z1))})}
+    else s.pts.forEach((p,i)=>{i?g.lineTo(X(p.x),Y(p.z)):g.moveTo(X(p.x),Y(p.z))});
+    g.stroke();g.setLineDash([]);
+    if(s.dots)s.pts2.forEach(p=>{g.beginPath();g.arc(X(p.x),Y(p.z),3,0,7);g.strokeStyle=s.c;g.lineWidth=1.3;g.fillStyle='#fff';g.fill();g.stroke()});
+  }
+  // legend
+  let ly=T+ph-8-14*(spec.series.length-1);g.textAlign='left';g.font='10px sans-serif';
+  spec.series.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=2;g.setLineDash(s.dash||[]);g.beginPath();g.moveTo(X(spec.x1)-92,ly-3);g.lineTo(X(spec.x1)-72,ly-3);g.stroke();g.setLineDash([]);g.fillStyle='#223';g.fillText(s.name,X(spec.x1)-68,ly);ly+=14});
+}
+function chartSpecs(R){
+  const st=(k)=>R.iv.map(r=>({z0:r.z0,z1:r.z1,v:r[k]}));
+  const pts=(arr)=>R.D.zs.map((z,i)=>({x:arr[i],z}));
+  return[
+   {id:'c4',title:'Wave Velocity (m/s)',x0:0,x1:1500,dx:250,series:[{name:'Shear Wave',c:'#4472C4',step:st('Vs')},{name:'Pressure Wave',c:'#ED7D31',dash:[6,4],step:st('Vp')}]},
+   {id:'c5',title:'Arrival Time (ms)',x0:0,x1:80,dx:20,series:[{name:'Shear Wave',c:'#4472C4',pts:pts(R.ts),dots:1,pts2:pts(R.D.ts)},{name:'Pressure Wave',c:'#ED7D31',pts:pts(R.tp),dots:1,pts2:pts(R.D.tp)}]},
+   {id:'c6',title:'Modulus (MPa)',x0:0,x1:4000,dx:1000,series:[{name:'Shear Modulus',c:'#4472C4',step:st('G')},{name:'Young Modulus',c:'#ED7D31',dash:[6,4],step:st('E')}]},
+   {id:'c7',title:"Poisson's Ratio",x0:0,x1:0.5,dx:0.1,series:[{name:'Poisson',c:'#4472C4',step:st('nu')}]},
+  ];
+}
+function renderCharts(){
+  const R=compute(),grid=$('#chartGrid');
+  if(!R.ok){grid.innerHTML='<div class="card muted">برای رسم نمودار، ابتدا برداشت‌ها را کامل کنید.</div>';return}
+  grid.innerHTML='';
+  chartSpecs(R).forEach(sp=>{const d=document.createElement('div');d.className='card';d.style.padding='6px';d.innerHTML=`<canvas id="${sp.id}" style="aspect-ratio:3/4"></canvas>`;grid.appendChild(d);
+    const cv=d.querySelector('canvas');const W=cv.clientWidth||320;chartDraw(cv,sp,W,Math.round(W*4/3));});
+}
+function chartBlobs(){
+  const R=compute();if(!R.ok)return[];
+  return Promise.all(chartSpecs(R).map((sp,i)=>new Promise(res=>{const cv=document.createElement('canvas');chartDraw(cv,sp,720,960,2);cv.toBlob(b=>res({name:`Fig${4+i}.png`,blob:b,url:cv.toDataURL('image/png')}),'image/png')})));
+}
+
+/* ===================== QC image ===================== */
+let qcPage=0;const QC_N=16;
+const qcPages=()=>Math.max(1,Math.ceil(tdepths().length/QC_N));
+function drawQCA4(cv,page){
+  const W=1654,H=2339,zs=tdepths().slice(page*QC_N,page*QC_N+QC_N);
+  cv.width=W;cv.height=H;const g=cv.getContext('2d');g.direction='ltr';g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const top=130,bot=40,mx=40,rowH=Math.floor((H-top-bot)/QC_N),lw=215,colW=Math.floor((W-2*mx-lw)/3);
+  g.fillStyle='#111';g.textAlign='center';g.font='bold 34px sans-serif';
+  g.fillText('QC of first-break picks'+(S.proj.name?' — '+S.proj.name:''),W/2,44);
+  g.font='22px sans-serif';g.fillStyle='#355';
+  g.fillText('ASTM D7400/D7400M-19  |  '+(S.proj.date||'')+'  |  X = '+S.proj.X+' m  |  page '+(page+1)+'/'+qcPages(),W/2,76);
+  g.font='bold 24px sans-serif';g.fillStyle='#111';
+  ['P wave (V hit)','S wave (Right hit)','S wave (Left hit)'].forEach((t,c)=>g.fillText(t,mx+lw+colW*(c+.5),116));
+  const f=v=>v==null?'—':(+v).toFixed(1);
+  zs.forEach((z,r)=>{
+    const y=top+rowH*r,p=S.picks[z]||{},ts=tsOf(z);
+        g.textAlign='left';g.fillStyle='#111';g.font='bold 29px sans-serif';g.fillText('z = '+z+' m',mx+14,y+36);
+    g.font='bold 25px sans-serif';g.fillStyle=HCOL.V;g.fillText('Tp = '+f(p.V)+' ms',mx+14,y+68);
+    g.fillStyle=HCOL.R;g.fillText('Ts = '+(ts==null?'—':ts.toFixed(1))+' ms',mx+14,y+98);
+    g.font='19px sans-serif';g.fillStyle='#555';g.fillText('R '+f(p.R)+'  |  L '+f(p.L),mx+14,y+rowH-14);
+    ['V','R','L'].forEach((h,c)=>{
+      const sub=document.createElement('canvas');
+      plotTrace(sub,S.traces[key(z,h)],h==='V'?S.wP:S.wS,p[h],null,HCOL[h],{w:colW-6,h:rowH-6,dpr:1,noAxis:true,noAuto:true,label:h==='V'?'Tp':(h==='R'?'Ts-R':'Ts-L'),fs:18,lw:3});
+      g.drawImage(sub,mx+lw+colW*c,y+3);
+    });
+  });
+}
+function renderQC(){qcPage=Math.min(qcPage,qcPages()-1);drawQCA4($('#qcCanvas'),qcPage);$('#qcPg').textContent=fa(qcPage+1)+' / '+fa(qcPages())}
+function qcDataUrls(){const o=[];for(let p=0;p<qcPages();p++){const cv=document.createElement('canvas');drawQCA4(cv,p);o.push(cv.toDataURL('image/jpeg',.88))}return o}
+function exportQcPdf(){if(!tdepths().length){toast('ردلرزه‌ای وجود ندارد');return}
+  $('#printArea').innerHTML=qcDataUrls().map((u,i)=>`${i?'<div class="pb"></div>':''}<img class="qc" src="${u}">`).join('');setTimeout(()=>window.print(),300)}
+
+/* ===================== exports ===================== */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u8=>{let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const f of files){
+    const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+    const lh=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...nm]);
+    parts.push(lh,d);
+    cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off),...nm]));
+    off+=lh.length+d.length;
+  }
+  const cdSize=cd.reduce((s,a)=>s+a.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end],{type:'application/zip'});
+}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function colName(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function sheetXml(rows){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetData>'+
+  rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>{const ref=colName(j)+(i+1);
+    if(v==null||v==='')return '';return typeof v==='number'&&isFinite(v)?`<c r="${ref}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData></worksheet>';
+}
+function picksRows(){
+  const rows=[['Depth (m)','Tp picked (ms)','Ts-R picked (ms)','Ts-L picked (ms)','Ts picked mean (ms)','Tp used (ms)','Ts used (ms)']];
+  const R=compute();
+  depths().forEach(z=>{const p=S.picks[z]||{};const i=R.ok?R.D.zs.indexOf(z):-1;
+    rows.push([z,p.V??'',p.R??'',p.L??'',tsOf(z)!=null?Math.round(tsOf(z)*100)/100:'',i>=0?R.tp[i]:'',i>=0?R.ts[i]:''])});
+  return rows;
+}
+function resultRows(){
+  const R=compute(),rows=[['Interval from (m)','to (m)','Tp used (ms)','Ts used (ms)','Vp (m/s)','Vs (m/s)','Density (gr/cm3)','Poisson ratio','G (MPa)','E (MPa)','K (MPa)','Time share in Vs30 (%)','QC']];
+  if(R.ok){R.iv.forEach((r,i)=>rows.push([r.z0,r.z1,R.tp[i],R.ts[i],r.Vp!=null?Math.round(r.Vp):'',r.Vs!=null?Math.round(r.Vs):'',r.rho,r.nu!=null?Math.round(r.nu*100)/100:'',r.G!=null?Math.round(r.G):'',r.E!=null?Math.round(r.E):'',r.K!=null?Math.round(r.K):'',r.pT!=null?Math.round(r.pT*10)/10:'',r.ext?'assumed = last layer':r.ok?'OK':r.flag.join(' ')]));
+    rows.push([]);rows.push(['Vs30 (m/s)',R.vs30?Math.round(R.vs30):'']);rows.push(['Site class (Std 2800, 4th ed.)',R.cls]);
+    rows.push(['Source offset X (m)',+S.proj.X]);rows.push(['Method',R.method==='smooth'?'Layered piecewise-linear regression; boundaries: '+(S.layers||'default 0,4,8,...,30'):'Direct interval differencing (ASTM D7400 Eq.2)']);rows.push(['Method selection',S.mode==='auto'?'automatic: '+(R.method==='smooth'?'method 1 had flagged intervals -> method 2':'method 1 had no flagged intervals'):'user selected']);
+    }
+  return rows;
+}
+function ctrlRows(){const K=ctrlCompute();if(!K)return[['No reference Vs entered']];
+  const rows=[['Reference Vs (m/s)',K.refs.join(' , ')],['Mean Vs ref',Math.round(K.vs)],['nu ref',K.nu],['Vp ref',Math.round(K.vp)],['Tolerance %',Math.round(K.tol*100)],[],
+   ['Depth (m)','LR (m)','Ts expected','Ts low','Ts high','Ts measured','Status S','Tp expected','Tp low','Tp high','Tp measured','Status P']];
+  const r2=v=>v==null?'':Math.round(v*100)/100;
+  K.rows.forEach(r=>rows.push([r.z,r2(r.lr),r2(r.S.e),r2(r.S.lo),r2(r.S.hi),r2(r.ts),r.stS,r2(r.P.e),r2(r.P.lo),r2(r.P.hi),r2(r.tp),r.stP]));return rows}
+function exportXlsx(){
+  const files=[
+   {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+   {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+   {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Picks" sheetId="1" r:id="rId1"/><sheet name="Results" sheetId="2" r:id="rId2"/><sheet name="Control_info_only" sheetId="3" r:id="rId3"/><sheet name="Calc_sample" sheetId="4" r:id="rId4"/></sheets></workbook>'},
+   {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/></Relationships>'},
+   {name:'xl/worksheets/sheet1.xml',data:sheetXml([['Project',S.proj.name],['Job number',S.proj.job||''],['Client',S.proj.client||''],['Date',S.proj.date],['Standard','ASTM D7400/D7400M-19'],[],...picksRows()])},
+   {name:'xl/worksheets/sheet2.xml',data:sheetXml(resultRows())},
+   {name:'xl/worksheets/sheet3.xml',data:sheetXml([['INFORMATION ONLY - not part of the final report'],...ctrlRows()])},
+   {name:'xl/worksheets/sheet4.xml',data:sheetXml(calcRows(+($('#sc_sel').value||0)))}];
+  const b=zipStore(files);return new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function safeName(){return (S.proj.name||'Downhole').replace(/[^\w\u0600-\u06FF -]+/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'Downhole'}
+async function exportPdf(){
+  const R=compute();if(!R.ok){toast('ابتدا برداشت‌ها را کامل کنید');return}
+  const charts=await chartBlobs();
+  const pa=$('#printArea');
+  const rows=R.iv.map((r,i)=>`<tr><td>${r.z0}-${r.z1}</td><td>${num(R.tp[i],2)}</td><td>${num(R.ts[i],2)}</td><td>${num(r.Vp,0)}</td><td>${num(r.Vs,0)}</td><td>${r.rho}</td><td>${num(r.nu,2)}</td><td>${num(r.G,0)}</td><td>${num(r.E,0)}</td><td>${num(r.K,0)}</td><td>${r.pT!=null?r.pT.toFixed(1):'—'}</td><td>${r.ext?'فرضی':r.ok?'✓':r.flag.join(' ')}</td></tr>`).join('');
+  const qcs=qcDataUrls();
+  pa.innerHTML=`<h1>گزارش آزمایش لرزه‌نگاری درون‌گمانه‌ای (Downhole)</h1>
+   <table style="direction:rtl;text-align:right"><tr><td>پروژه</td><td>${esc(S.proj.name)}</td><td>محل</td><td>${esc(S.proj.loc)}</td></tr>
+   <tr><td>کارفرما</td><td>${esc(S.proj.client)}</td><td>شماره کار / تاریخ</td><td>${esc(S.proj.job||'—')} / ${esc(S.proj.date)}</td></tr>
+   <tr><td>عمق گمانه</td><td>${esc(S.proj.depth)} m</td><td>سطح آب</td><td>${esc(S.proj.water||'—')}</td></tr>
+   <tr><td>فاصله منبع</td><td>${esc(S.proj.X)} m</td><td>روش</td><td>${R.method==='smooth'?'هموارسازی لایه‌ای (مرزها: '+esc(R.D.zs[0]+','+R.knots.join(',')+','+R.D.zs[R.D.zs.length-1])+')':'تفاضل مستقیم (ASTM D7400 رابطه ۲)'}</td></tr></table>
+   <p style="font-size:10px">آزمایش مطابق استاندارد ASTM D7400/D7400M-19؛ طبقه‌بندی نوع زمین مطابق استاندارد ۲۸۰۰ (ویرایش ۴). ${esc(R.why||'')}</p>
+   <h2>نتایج</h2><p><b>Vs30 = ${R.vs30?Math.round(R.vs30):'—'} m/s — نوع زمین: تیپ ${R.cls}</b> (استاندارد ۲۸۰۰ ویرایش ۴)</p>
+   <table><thead><tr><th>Depth</th><th>Tp</th><th>Ts</th><th>Vp</th><th>Vs</th><th>ρ</th><th>ν</th><th>G</th><th>E</th><th>K</th><th>سهم%</th><th>QC</th></tr></thead><tbody>${rows}</tbody></table>
+   <div class="pb"></div><h2>نمودارها</h2><div class="g2">${charts.map(c=>`<img src="${c.url}">`).join('')}</div>
+   ${qcs.map(u=>`<div class="pb"></div><img class="qc" src="${u}">`).join('')}`;
+  setTimeout(()=>window.print(),300);
+}
+
+/* ===================== sample calculation sheet ===================== */
+const f2=(v,d=2)=>v==null||!isFinite(v)?'—':(+v).toFixed(d);
+function calcModel(i){
+  const R=compute();if(!R.ok)return null;const n=R.iv.filter(r=>!r.ext).length;if(!n)return null;
+  i=Math.max(0,Math.min(n-1,i|0));const X=+S.proj.X||0,r=R.iv[i];
+  return{R,i,r,X,lr0:Math.hypot(r.z0,X),lr1:Math.hypot(r.z1,X),tp0:R.tp[i],tp1:R.tp[i+1],ts0:R.ts[i],ts1:R.ts[i+1]};
+}
+function scOptions(){const R=compute();const sel=$('#sc_sel');if(!R.ok){sel.innerHTML='';return}
+  const cur=sel.value;sel.innerHTML=R.iv.filter(r=>!r.ext).map((r,i)=>`<option value="${i}">${r.z0} تا ${r.z1} متر${r.ok?'':' (مشکوک)'}</option>`).join('');if(cur&&sel.querySelector(`option[value="${cur}"]`))sel.value=cur;else{const k=R.iv.findIndex(r=>!r.ext&&r.ok);if(k>=0)sel.value=k}}
+const clsRange=c=>({I:'Vs30 > 750',II:'375 ≤ Vs30 ≤ 750',III:'175 ≤ Vs30 < 375',IV:'Vs30 < 175'}[c]||'');
+function scHtml(i){
+  const M=calcModel(i);if(!M)return '<div class="muted">برای ریز محاسبات ابتدا برداشت‌ها را کامل کنید.</div>';
+  const {R,r,X}=M,L=t=>`<bdi dir="ltr">${t}</bdi>`,rho=r.rho,P=S.proj;
+  const dl=M.lr1-M.lr0,dp=M.tp1-M.tp0,ds=M.ts1-M.ts0,q=r.Vp&&r.Vs?r.Vp/r.Vs:null;
+  const rows=R.iv.filter(x=>x.h30>0&&x.Vs).map(x=>`<tr class="${x===r?'sel':''}"><td>${L(x.z0+'–'+x.z1)}</td><td>${f2(x.h30,1)}</td><td>${f2(x.Vs,0)}</td><td>${f2(x.t30*1000,2)}</td><td>${f2(x.pT,1)}</td><td>${f2(x.pH,1)}</td></tr>`).join('');
+  const st=(t,fm,sub,res)=>`<div class="step"><b class="t">${t}</b><div class="fm">${fm}</div><div class="fm">${sub}</div><div>${res}</div></div>`;
+  return `<h1>برگه نمونه ریز محاسبات — آزمایش لرزه‌ای درون‌گمانه‌ای (Downhole)</h1>
+  <div class="stdl">مطابق ASTM D7400/D7400M-19 &nbsp;|&nbsp; طبقه‌بندی زمین: استاندارد ۲۸۰۰ ایران (ویرایش ۴)</div>
+  <table><tr><td>پروژه</td><td colspan="3">${esc(P.name||'—')}</td><td>شماره کار</td><td>${esc(P.job||'—')}</td></tr>
+  <tr><td>کارفرما (صاحب کار)</td><td colspan="3">${esc(P.client||'—')}</td><td>تاریخ</td><td>${esc(P.date||'—')}</td></tr>
+  <tr><td>محل</td><td colspan="3">${esc(P.loc||'—')}</td><td>عمق گمانه</td><td>${esc(P.depth||'—')} m</td></tr>
+  <tr><td>فاصله منبع X</td><td>${L(X+' m')}</td><td>چگالی ρ</td><td>${L(rho+' gr/cm³')}</td><td>روش</td><td>${mdesc(R.method)}</td></tr></table>
+  <h2>۱) داده‌های بازه‌ی انتخابی ${L(r.z0+' – '+r.z1+' m')}</h2>
+  <table><tr><th>عمق z (m)</th><th>LR (m)</th><th>Tp (ms)</th><th>Ts (ms)</th></tr>
+  <tr><td>${r.z0}</td><td>${f2(M.lr0,3)}</td><td>${f2(M.tp0)}</td><td>${f2(M.ts0)}</td></tr><tr><td>${r.z1}</td><td>${f2(M.lr1,3)}</td><td>${f2(M.tp1)}</td><td>${f2(M.ts1)}</td></tr></table>
+  <div class="muted" style="font-size:10px">Tp و Ts زمان‌های نهایی مورد استفاده در محاسبه‌اند (${R.method==='smooth'?'پس از هموارسازی لایه‌ای':'برداشت مستقیم؛ Ts = میانگین ضربه راست و چپ'}).</div>
+  <h2>۲) گام‌های محاسبه</h2>
+  ${st('گام ۱ — طول مسیر LR (ASTM D7400 رابطه ۱)','LR = √(z² + X²)',`LR₀ = √(${r.z0}² + ${X}²) = ${f2(M.lr0,3)} m ; LR₁ = √(${r.z1}² + ${X}²) = ${f2(M.lr1,3)} m`,`ΔLR = ${f2(dl,3)} m`)}
+  ${st('گام ۲ — اختلاف زمان‌ها','ΔTp = Tp₁ − Tp₀ ;  ΔTs = Ts₁ − Ts₀',`ΔTp = ${f2(M.tp1)} − ${f2(M.tp0)} = ${f2(dp)} ms ; ΔTs = ${f2(M.ts1)} − ${f2(M.ts0)} = ${f2(ds)} ms`,'')}
+  ${st('گام ۳ — سرعت بازه‌ای (رابطه ۲)','Vp = ΔLR / ΔTp × 1000 ;  Vs = ΔLR / ΔTs × 1000',`Vp = ${f2(dl,3)} / ${f2(dp)} × 1000 = ${f2(r.Vp,0)} m/s ; Vs = ${f2(dl,3)} / ${f2(ds)} × 1000 = ${f2(r.Vs,0)} m/s`,q?`Vp/Vs = ${f2(q)}`:'')}
+  ${st('گام ۴ — نسبت پواسون','ν = (Vp² − 2Vs²) / (2(Vp² − Vs²))',`ν = (${f2(r.Vp,0)}² − 2×${f2(r.Vs,0)}²) / (2(${f2(r.Vp,0)}² − ${f2(r.Vs,0)}²))`,`ν = ${f2(r.nu)}`)}
+  ${st('گام ۵ — مدول برشی','G = ρ·Vs² / 1000   (G: MPa ، ρ: gr/cm³ ، Vs: m/s)',`G = ${rho} × ${f2(r.Vs,0)}² / 1000`,`G = ${f2(r.G,0)} MPa`)}
+  ${st('گام ۶ — مدول یانگ و بالک','E = 2G(1+ν) ;  K = E / (3(1−2ν))',`E = 2×${f2(r.G,0)}×(1+${f2(r.nu)}) ; K = ${f2(r.E,0)} / (3×(1−2×${f2(r.nu)}))`,`E = ${f2(r.E,0)} MPa ; K = ${f2(r.K,0)} MPa`)}
+  <h2>۳) تعیین Vs30 و نوع زمین (استاندارد ۲۸۰۰)</h2>
+  <div class="fm">Vs30 = ΣHᵢ / Σ(Hᵢ / Vsᵢ)   ;   tᵢ = Hᵢ/Vsᵢ   ;   سهم زمانی% = tᵢ/Σt × 100</div>
+  <table><tr><th>بازه (m)</th><th>H (m)</th><th>Vs (m/s)</th><th>t = H/Vs (ms)</th><th>سهم در Vs30 (زمانی %)</th><th>سهم ضخامت %</th></tr>${rows}
+  <tr><td><b>مجموع</b></td><td><b>${f2(R.Hs,1)}</b></td><td></td><td><b>${f2(R.Ts*1000,2)}</b></td><td><b>100</b></td><td><b>100</b></td></tr></table>
+  <div class="step"><div class="fm">Vs30 = ${f2(R.Hs,1)} / ${f2(R.Ts*1000,2)}×10⁻³ = ${R.vs30?Math.round(R.vs30):'—'} m/s</div>
+  <div>نوع زمین: <b>تیپ ${R.cls}</b> (${clsRange(R.cls)}). &nbsp; طبقه‌بندی: I &gt; 750 ؛ II: 375–750 ؛ III: 175–375 ؛ IV &lt; 175 m/s.</div>
+  <div>بازه‌ی ${L(r.z0+'–'+r.z1+' m')} با ضخامت ${f2(r.h30,1)} m، ${f2(r.pH,1)}٪ ضخامت و <b>${f2(r.pT,1)}٪</b> زمان رسید موج را در Vs30 دارد${r.pT!=null&&r.pH!=null?(r.pT>r.pH?' (کندتر از میانگین؛ Vs30 را بیشتر پایین می‌کشد)':' (تندتر از میانگین)'):''}.</div></div>
+  <h2>۴) تعریف پارامترها</h2><dl>
+  <dt>Tp:</dt><dd>زمان رسید موج فشاری (P) از ضربه عمودی تا گیرنده (ms).</dd>
+  <dt>Ts:</dt><dd>زمان رسید موج برشی (S)؛ میانگین ضربه راست (R) و چپ (L) که قطبیت آن‌ها وارونه است (ms).</dd>
+  <dt>z / X:</dt><dd>عمق گیرنده / فاصله افقی منبع تا دهانه گمانه (m).</dd>
+  <dt>LR:</dt><dd>طول مسیر مستقیم موج از منبع تا گیرنده (m).</dd>
+  <dt>Vp, Vs:</dt><dd>سرعت موج فشاری و برشی بازه (m/s).</dd>
+  <dt>ρ:</dt><dd>چگالی (جرم مخصوص) خاک (gr/cm³).</dd>
+  <dt>ν:</dt><dd>نسبت پواسون؛ باید 0 &lt; ν &lt; 0.5 (Vp/Vs &gt; √2).</dd>
+  <dt>G, E, K:</dt><dd>مدول برشی، یانگ و حجمی دینامیکی (MPa).</dd>
+  <dt>Vs30:</dt><dd>میانگین هارمونیک وزنی سرعت موج برشی تا عمق ۳۰ متر؛ مبنای تعیین نوع زمین.</dd></dl>
+  <div class="ref">مراجع: ASTM D7400/D7400M-19, Standard Test Methods for Downhole Seismic Testing (Eq. 1–2) · Kramer, S.L. (1996) Geotechnical Earthquake Engineering, Prentice Hall (روابط الاستیک) · استاندارد ۲۸۰۰ ایران، ویرایش ۴ (تعیین Vs30 و طبقه‌بندی نوع زمین).</div>`;
+}
+function renderSc(){scOptions();const i=+($('#sc_sel').value||0);$('#scBox').innerHTML=scHtml(i)}
+function calcRows(i){
+  const M=calcModel(i);if(!M)return[['No data']];const {R,r,X}=M,dl=M.lr1-M.lr0,dp=M.tp1-M.tp0,ds=M.ts1-M.ts0,P=S.proj;
+  const rd=(v,d=2)=>v==null||!isFinite(v)?'':Math.round(v*10**d)/10**d;
+  const rows=[['Sample calculation — Downhole seismic test'],['Standard','ASTM D7400/D7400M-19; site class: Iranian Std 2800 (4th ed.)'],
+   ['Project',P.name||''],['Job number',P.job||''],['Client / owner',P.client||''],['Location',P.loc||''],['Date',P.date||''],['Source offset X (m)',X],['Density (gr/cm3)',r.rho],['Method',R.method==='smooth'?'Layered regression':'Direct interval differencing'],[],
+   ['Selected interval',r.z0+' - '+r.z1+' m'],[],['Step','Formula','Substitution','Result'],
+   ['1 LR','LR = sqrt(z^2+X^2)','LR0=sqrt('+r.z0+'^2+'+X+'^2); LR1=sqrt('+r.z1+'^2+'+X+'^2)','LR0='+rd(M.lr0,3)+' ; LR1='+rd(M.lr1,3)+' ; dLR='+rd(dl,3)+' m'],
+   ['2 Times','dT = T1 - T0','dTp='+rd(M.tp1)+'-'+rd(M.tp0)+' ; dTs='+rd(M.ts1)+'-'+rd(M.ts0),'dTp='+rd(dp)+' ms ; dTs='+rd(ds)+' ms'],
+   ['3 Velocities','V = dLR/dT*1000','Vp='+rd(dl,3)+'/'+rd(dp)+'*1000 ; Vs='+rd(dl,3)+'/'+rd(ds)+'*1000','Vp='+rd(r.Vp,0)+' ; Vs='+rd(r.Vs,0)+' m/s'],
+   ['4 Poisson','nu=(Vp^2-2Vs^2)/(2(Vp^2-Vs^2))','','nu='+rd(r.nu)],
+   ['5 Shear modulus','G=rho*Vs^2/1000','G='+r.rho+'*'+rd(r.Vs,0)+'^2/1000','G='+rd(r.G,0)+' MPa'],
+   ['6 E and K','E=2G(1+nu); K=E/(3(1-2nu))','','E='+rd(r.E,0)+' MPa ; K='+rd(r.K,0)+' MPa'],[],
+   ['Vs30 = sum(H) / sum(H/Vs); class: I>750, II 375-750, III 175-375, IV<175 m/s (Std 2800)'],
+   ['Interval (m)','H (m)','Vs (m/s)','t=H/Vs (ms)','Time share (%)','Thickness share (%)']];
+  R.iv.filter(x=>x.h30>0&&x.Vs).forEach(x=>rows.push([x.z0+'-'+x.z1,rd(x.h30,1),rd(x.Vs,0),rd(x.t30*1000,2),rd(x.pT,1),rd(x.pH,1)]));
+  rows.push(['Total',rd(R.Hs,1),'',rd(R.Ts*1000,2),100,100],['Vs30 (m/s)',R.vs30?Math.round(R.vs30):''],['Site class',R.cls],
+   ['Selected interval share in Vs30',rd(r.pT,1)+' % (time) ; '+rd(r.pH,1)+' % (thickness)'],[],
+   ['References','ASTM D7400/D7400M-19 Eq.1-2; Kramer (1996) Geotechnical Earthquake Engineering; Iranian Std 2800 4th ed.']);
+  return rows;
+}
+function scPdf(all){
+  const R=compute();if(!R.ok){toast('ابتدا برداشت‌ها را کامل کنید');return}
+  const n=R.iv.filter(r=>!r.ext).length,idx=all?[...Array(n).keys()]:[+$('#sc_sel').value||0];
+  $('#printArea').innerHTML=idx.map((i,k)=>`${k?'<div class="pb"></div>':''}<div class="sc">${scHtml(i)}</div>`).join('');window.print()}
+
+/* ===================== manual entry + density ===================== */
+function syncRho(){
+  $('#r_rhomode').value=S.rhoMode;$('#rhoAvgBox').style.display=S.rhoMode==='avg'?'block':'none';$('#rhoEachBox').style.display=S.rhoMode==='each'?'block':'none';
+  $('#r_rhoavg').value=S.proj.rho;
+  if(S.rhoMode==='each'){const zs=depths();
+    $('#rhoTable').innerHTML=`<table><thead><tr><th>عمق (m)</th><th>γ (gr/cm³)</th></tr></thead><tbody>${zs.map(z=>`<tr><td>${z}</td><td><input class="rz" data-z="${z}" value="${S.rhoZ[z]??''}" inputmode="decimal" style="width:80px;padding:2px 4px;text-align:center"></td></tr>`).join('')}</tbody></table>`;
+    $$('.rz').forEach(i=>i.onchange=()=>{const v=normRho(i.value);if(v)S.rhoZ[i.dataset.z]=v;else delete S.rhoZ[i.dataset.z];renderRes();scheduleSave()});}
+}
+function renderManual(){
+  const zs=depths();
+  $('#manTable').innerHTML=zs.length?`<table><thead><tr><th>عمق (m)</th><th>Tp (ms)</th><th>Ts (ms)</th><th></th></tr></thead><tbody>${zs.map(z=>{const p=S.picks[z]||{},ts=tsOf(z);
+   return `<tr><td><b>${z}</b></td><td><input class="mp" data-z="${z}" data-k="V" value="${p.V??''}" inputmode="decimal" style="width:84px;padding:2px 4px;text-align:center"></td><td><input class="mp" data-z="${z}" data-k="S" value="${ts!=null?Math.round(ts*100)/100:''}" inputmode="decimal" style="width:84px;padding:2px 4px;text-align:center"></td><td><button class="b warn sm mdel" data-z="${z}">×</button></td></tr>`}).join('')}</tbody></table>`:'<div class="muted">ردیفی وجود ندارد. «ساخت ردیف عمق‌ها» یا «افزودن عمق» را بزنید.</div>';
+  $$('.mp').forEach(i=>i.onchange=()=>{const z=+i.dataset.z,v=i.value.trim()===''?null:parseFloat(i.value.replace(',','.'));S.picks[z]=S.picks[z]||{};
+    if(i.dataset.k==='V')S.picks[z].V=v;else{S.picks[z].R=v;S.picks[z].L=v}scheduleSave();renderRes();renderChips()});
+  $$('.mdel').forEach(b=>b.onclick=async()=>{const z=+b.dataset.z;if(S.traces[key(z,'V')]||S.traces[key(z,'R')]||S.traces[key(z,'L')]){toast('این عمق فایل موج دارد؛ برداشت آن را از تب «برداشت» حذف کنید');return}
+    if(await confirmBox('عمق '+z+' متر حذف شود؟')){delete S.picks[z];delete S.rhoZ[z];renderAll();scheduleSave()}});
+}
+function addManual(z,tp,ts,rho){z=+z;if(!isFinite(z))return false;S.picks[z]=S.picks[z]||{};
+  if(tp!=null&&isFinite(tp))S.picks[z].V=tp;if(ts!=null&&isFinite(ts)){S.picks[z].R=ts;S.picks[z].L=ts}
+  const r=normRho(rho);if(r){S.rhoZ[z]=r;S.rhoMode='each'}return true}
+
+/* ===================== control vs previous studies ===================== */
+function ctrlCompute(){
+  const C=S.ctrl,refs=fixDigits(C.vs||'').split(/[,،\s]+/).map(Number).filter(v=>v>0);
+  if(!refs.length)return null;
+  const vs=refs.reduce((a,b)=>a+b)/refs.length,nu=+C.nu>0&&+C.nu<0.5?+C.nu:0.33,tol=Math.max(1,+C.tol||15)/100,X=+S.proj.X||0;
+  const ratio=Math.sqrt(2*(1-nu)/(1-2*nu)),vp=vs*ratio;
+  let zs=depths();if(!zs.length){zs=[];const D=+S.proj.depth||30;for(let z=0;z<=D+1e-9;z+=2)zs.push(z)}
+  const rows=zs.map(z=>{const lr=Math.hypot(z,X),p=S.picks[z]||{},ts=tsOf(z),tp=p.V??null;
+    const bd=(v)=>{const e=lr/v*1000,lo=Math.min(lr/(v*(1+tol))*1000,e-1),hi=Math.max(lr/(v*(1-tol))*1000,e+1);return{e,lo:Math.max(0,lo),hi}};
+    const P=bd(vp),Sx=bd(vs);
+    const st=(m,B)=>m==null?'—':m<B.lo?'سریع‌تر':m>B.hi?'کندتر':'✓';
+    return{z,lr,P,S:Sx,tp,ts,stP:st(tp,P),stS:st(ts,Sx),vbarS:ts!=null&&ts>0?lr/ts*1000:null};});
+  const R=compute(),rho=+S.proj.rho||1.95;
+  return{refs,vs,nu,tol,ratio,vp,rows,vs30:R.ok?R.vs30:null,Gexp:rho*vs*vs/1000,rho};
+}
+function ctrlSpec(K){
+  const pt=(k,f)=>K.rows.map(r=>({x:f(r),z:r.z}));
+  const xmax=Math.max(20,Math.ceil(Math.max(...K.rows.map(r=>Math.max(r.S.hi,r.ts||0)))/20)*20);
+  return{title:'Arrival Time (ms): expected band vs measured',x0:0,x1:xmax,dx:xmax>100?40:20,
+    bands:[{fill:'rgba(68,114,196,.18)',lo:pt(0,r=>r.S.lo),hi:pt(0,r=>r.S.hi)},{fill:'rgba(237,125,49,.18)',lo:pt(0,r=>r.P.lo),hi:pt(0,r=>r.P.hi)}],
+    series:[{name:'Ts expected',c:'#4472C4',dash:[6,4],pts:pt(0,r=>r.S.e)},{name:'Tp expected',c:'#ED7D31',dash:[6,4],pts:pt(0,r=>r.P.e)},
+      {name:'Ts measured',c:'#1b3f8b',pts:K.rows.filter(r=>r.ts!=null).map(r=>({x:r.ts,z:r.z})),dots:1,pts2:K.rows.filter(r=>r.ts!=null).map(r=>({x:r.ts,z:r.z}))},
+      {name:'Tp measured',c:'#b5530d',pts:K.rows.filter(r=>r.tp!=null).map(r=>({x:r.tp,z:r.z})),dots:1,pts2:K.rows.filter(r=>r.tp!=null).map(r=>({x:r.tp,z:r.z}))}]};
+}
+function renderCtrl(){
+  const C=S.ctrl;$('#c_vs').value=C.vs;$('#c_nu').value=C.nu;$('#c_tol').value=C.tol;
+  const K=ctrlCompute();
+  if(!K){$('#c_info').innerHTML='<div class="muted">یک یا چند Vs مطالعات قبلی را وارد کنید.</div>';$('#c_table').innerHTML='';const cv=$('#c_chart');cv.width=cv.height=1;return}
+  const bad=K.rows.filter(r=>r.stP==='سریع‌تر'||r.stP==='کندتر'||r.stS==='سریع‌تر'||r.stS==='کندتر').length;
+  $('#c_info').innerHTML=`<div class="kv"><span>Vs میانگین مرجع</span><b dir="ltr">${K.vs.toFixed(0)} m/s</b></div>
+   <div class="kv"><span>Vp مرجع (ν=${K.nu}، Vp/Vs=${K.ratio.toFixed(2)})</span><b dir="ltr">${K.vp.toFixed(0)} m/s</b></div>
+   <div class="kv"><span>بازه سرعت Vs مرجع</span><b dir="ltr">${(K.vs*(1-K.tol)).toFixed(0)} – ${(K.vs*(1+K.tol)).toFixed(0)} m/s</b></div>
+   <div class="kv"><span>G مورد انتظار (γ=${K.rho})</span><b dir="ltr">${K.Gexp.toFixed(0)} MPa</b></div>
+   ${K.vs30?`<div class="kv"><span>Vs30 آزمایش شما / مرجع</span><b dir="ltr">${K.vs30.toFixed(0)} / ${K.vs.toFixed(0)} (${((K.vs30/K.vs-1)*100).toFixed(0)}%)</b></div>`:''}
+   <div class="kv"><span>عمق‌های خارج از بازه</span><b>${bad?`<span class="tag bad">${fa(bad)} از ${fa(K.rows.length)}</span>`:'<span class="tag ok">هیچ</span>'}</b></div>`;
+  const f=(v,d=1)=>v==null?'—':v.toFixed(d),cl=t=>t==='✓'||t==='—'?'':'class="bad"';
+  $('#c_table').innerHTML=`<table><thead><tr><th>عمق</th><th>Ts مورد انتظار</th><th>بازه Ts</th><th>Ts شما</th><th></th><th>Tp مورد انتظار</th><th>بازه Tp</th><th>Tp شما</th><th></th></tr></thead><tbody>${K.rows.map(r=>`<tr><td>${r.z}</td><td>${f(r.S.e)}</td><td>${f(r.S.lo)}–${f(r.S.hi)}</td><td>${f(r.ts,2)}</td><td ${cl(r.stS)}>${r.stS}</td><td>${f(r.P.e)}</td><td>${f(r.P.lo)}–${f(r.P.hi)}</td><td>${f(r.tp,2)}</td><td ${cl(r.stP)}>${r.stP}</td></tr>`).join('')}</tbody></table>`;
+  const cv=$('#c_chart'),W=cv.clientWidth||340;chartDraw(cv,ctrlSpec(K),W,Math.round(W*4/3));
+}
+$('#c_vs').oninput=e=>{S.ctrl.vs=e.target.value;renderCtrl();scheduleSave()};
+$('#c_nu').oninput=e=>{S.ctrl.nu=e.target.value;renderCtrl();scheduleSave()};
+$('#c_tol').oninput=e=>{S.ctrl.tol=e.target.value;renderCtrl();scheduleSave()};
+$('#c_img').onclick=()=>{const K=ctrlCompute();if(!K){toast('ابتدا Vs مرجع را وارد کنید');return}const cv=document.createElement('canvas');chartDraw(cv,ctrlSpec(K),720,960,2);cv.toBlob(b=>shareOrDownload('Control_ArrivalTime.png',b),'image/png')};
+$('#c_pdf').onclick=()=>{const K=ctrlCompute();if(!K){toast('ابتدا Vs مرجع را وارد کنید');return}
+  const cv=document.createElement('canvas');chartDraw(cv,ctrlSpec(K),720,960,2);const f=(v,d=1)=>v==null?'—':v.toFixed(d);
+  $('#printArea').innerHTML=`<h1>کنترل نتایج آزمایش با مطالعات پیشین منطقه</h1><p style="text-align:center;font-size:10px">فقط جنبه اطلاع‌رسانی — جزو گزارش نهایی نیست | ASTM D7400/D7400M-19</p>
+   <table style="direction:rtl;text-align:right"><tr><td>پروژه</td><td>${esc(S.proj.name)}</td><td>محل</td><td>${esc(S.proj.loc)}</td></tr>
+   <tr><td>Vs مطالعات قبلی</td><td dir="ltr">${K.refs.join(' , ')} → میانگین ${K.vs.toFixed(0)} m/s</td><td>ν مرجع / Vp مرجع</td><td dir="ltr">${K.nu} / ${K.vp.toFixed(0)} m/s</td></tr>
+   <tr><td>تولرانس سرعت</td><td dir="ltr">±${(K.tol*100).toFixed(0)}%</td><td>فاصله منبع X</td><td dir="ltr">${S.proj.X} m</td></tr></table>
+   <h2>جدول مقایسه (ms)</h2><table><thead><tr><th>Depth</th><th>Ts exp.</th><th>Ts range</th><th>Ts meas.</th><th></th><th>Tp exp.</th><th>Tp range</th><th>Tp meas.</th><th></th></tr></thead><tbody>${K.rows.map(r=>`<tr><td>${r.z}</td><td>${f(r.S.e)}</td><td>${f(r.S.lo)}–${f(r.S.hi)}</td><td>${f(r.ts,2)}</td><td>${r.stS}</td><td>${f(r.P.e)}</td><td>${f(r.P.lo)}–${f(r.P.hi)}</td><td>${f(r.tp,2)}</td><td>${r.stP}</td></tr>`).join('')}</tbody></table>
+   <div class="pb"></div><h2>نمودار</h2><img src="${cv.toDataURL('image/png')}" style="max-width:70%">`;
+  setTimeout(()=>window.print(),300)};
+
+/* ===================== wiring ===================== */
+function bindProj(){
+  const map={p_name:'name',p_loc:'loc',p_client:'client',p_job:'job',p_date:'date',p_depth:'depth',p_water:'water',p_X:'X',p_rho:'rho',p_dt:'dt'};
+  for(const id in map){const el=$('#'+id);el.value=S.proj[map[id]]??'';el.oninput=()=>{S.proj[map[id]]=el.type==='number'?(el.value===''?'':+el.value):el.value;$('#hdrProj').textContent=S.proj.name||'';scheduleSave()}}
+  $('#hdrProj').textContent=S.proj.name||'';
+}
+function renderData(){
+  const zs=tdepths();
+  if(!zs.length){$('#dataTable').innerHTML='<div class="muted">هنوز فایلی وارد نشده است.</div>';return}
+  const cell=(z,h)=>{const t=S.traces[key(z,h)];return t?`<td>✓ <span class="muted">${t.src}</span></td>`:'<td class="bad">—</td>'};
+  const t0=S.traces[Object.keys(S.traces)[0]];
+  $('#dataTable').innerHTML=`<table><thead><tr><th>عمق (m)</th><th>V (P)</th><th>R (S)</th><th>L (S)</th></tr></thead><tbody>${zs.map(z=>`<tr><td>${z}</td>${cell(z,'V')}${cell(z,'R')}${cell(z,'L')}</tr>`).join('')}</tbody></table>
+  <div class="muted" style="margin-top:6px">${fa(Object.keys(S.traces).length)} رکورد — گام زمانی ${t0.dt} ms — ${fa(t0.ch[0].length)} نمونه (${(t0.ch[0].length*t0.dt).toFixed(0)} ms)</div>`;
+}
+async function renderSaved(){
+  const q=($('#savedQ').value||'').trim().toLowerCase();
+  const ks=(await kvKeys()).filter(k=>String(k).startsWith('proj:'));
+  const el=$('#savedList');el.innerHTML='';
+  if(!ks.length){el.innerHTML='<div class="muted">پروژه ذخیره‌شده‌ای وجود ندارد.</div>';return}
+  let shown=0;
+  for(const k of ks){const v=await kvGet(k);if(!v)continue;const P=v.proj||{},nm=String(k).slice(5);
+    const hay=[nm,P.loc,P.client,P.date].join(' ').toLowerCase();if(q&&!hay.includes(q))continue;shown++;
+    const d=document.createElement('div');d.className='kv';d.style.alignItems='center';
+    d.innerHTML=`<span><b>${esc(nm)}</b><br><span class="muted">${esc([P.loc,P.client,P.date].filter(Boolean).join(' — '))}</span></span><span style="white-space:nowrap"><button class="b alt sm">باز کردن</button> <button class="b warn sm">حذف</button></span>`;
+    const [o,x]=d.querySelectorAll('button');
+    o.onclick=()=>{S=Object.assign(blank(),v);const zs=depths();curZ=zs[0]??null;bindProj();renderAll();toast('پروژه باز شد')};
+    x.onclick=async()=>{if(await confirmBox('پروژه «'+nm+'» حذف شود؟')){await kvDel(k);renderSaved()}};
+    el.appendChild(d)}
+  if(!shown)el.innerHTML='<div class="muted">موردی پیدا نشد.</div>';
+}
+function renderAll(){renderData();renderManual();renderChips();renderPick();renderRes();if(tab==='chart')renderCharts();if(tab==='exp'){renderQC();renderSc()}}
+let tab='proj';
+function go(t){tab=t;$$('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  window.scrollTo(0,0);if(t==='pick')renderPick();if(t==='res')renderRes();if(t==='chart')renderCharts();if(t==='ctrl')renderCtrl();if(t==='exp'){renderQC();renderSc()}if(t==='proj')renderSaved()}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+$('#fileIn').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length){$('#impStatus').textContent='در حال خواندن…';await importFiles(f)}};
+$('#btnClear').onclick=async()=>{if(await confirmBox('همه‌ی ردلرزه‌ها و برداشت‌ها پاک شود؟')){S.traces={};S.picks={};S.auto={};curZ=null;renderAll();scheduleSave()}};
+$('#btnAutoAll').onclick=async()=>{if(await confirmBox('برداشت خودکار همه‌ی عمق‌ها جایگزین برداشت‌های فعلی شود؟')){S.wP=+$('#wP').value||45;S.wS=+$('#wS').value||75;autoAll(false);renderAll();scheduleSave();toast('برداشت خودکار انجام شد')}};
+$('#btnAutoThis').onclick=()=>{if(curZ==null)return;for(const h of ['V','R','L']){if(!S.traces[key(curZ,h)])continue;const a=autoHit(curZ,h);(S.auto[curZ]=S.auto[curZ]||{})[h]=a;(S.picks[curZ]=S.picks[curZ]||{})[h]=a}renderPick();scheduleSave()};
+$('#wP').onchange=()=>{S.wP=+$('#wP').value||45;renderPick();scheduleSave()};$('#wS').onchange=()=>{S.wS=+$('#wS').value||75;renderPick();scheduleSave()};
+const step=d=>{const zs=depths(),i=zs.indexOf(curZ);if(i<0)return;curZ=zs[Math.max(0,Math.min(zs.length-1,i+d))];renderPick();window.scrollTo(0,0)};
+$('#confD').onclick=()=>{if(curZ==null)return;S.conf=S.conf||{};S.conf[curZ]=true;scheduleSave();const zs=depths(),i=zs.indexOf(curZ),z0=curZ;
+  renderRes();renderData();renderManual();if(tab==='chart')renderCharts();const R=compute();
+  toast('عمق '+z0+' m ثبت شد'+(R.ok&&R.vs30?' — Vs30 = '+Math.round(R.vs30)+' (تیپ '+R.cls+')':''));if(i<zs.length-1)step(1);else renderPick()};
+$('#prevD').onclick=()=>step(-1);$('#nextD').onclick=()=>step(1);
+$('#r_rhomode').onchange=e=>{S.rhoMode=e.target.value;renderRes();scheduleSave()};
+$('#r_rhoavg').onchange=e=>{const v=normRho(e.target.value);if(v){S.proj.rho=v;$('#p_rho').value=v}renderRes();scheduleSave()};
+const fixDigits=t=>String(t).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[٫]/g,'.').replace(/[،؛]/g,',');
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.type==='text'&&!['p_name','p_loc','p_client','p_date','p_water','p_job','savedQ'].includes(t.id)){const v=fixDigits(t.value);if(v!==t.value)t.value=v}},true);
+const fv=id=>{const v=fixDigits($(id).value).trim();return v===''?null:parseFloat(v.replace(',','.'))};
+function nextManualDepth(){const zs=depths();if(zs.length>=2)return zs[zs.length-1]+(zs[zs.length-1]-zs[zs.length-2]);if(zs.length===1)return zs[0]+2;return 0}
+function initForm(){if($('#mf_z').value==='')$('#mf_z').value=nextManualDepth()}
+function mfRegister(){const z=fv('#mf_z'),tp=fv('#mf_p'),ts=fv('#mf_s'),r=fv('#mf_r');
+  if(z==null||!isFinite(z)||z<0){toast('عمق را وارد کنید');$('#mf_z').focus();return}
+  if(tp==null&&ts==null){toast('حداقل Tp یا Ts را وارد کنید');$('#mf_p').focus();return}
+  if(tp!=null&&tp<=0||ts!=null&&ts<=0){toast('زمان باید بزرگ‌تر از صفر باشد');return}
+  addManual(z,tp,ts,r);
+  $('#mfMsg').innerHTML=`<span class="tag ok">ثبت شد: عمق <bdi dir="ltr">${z} m</bdi> — Tp=<bdi dir="ltr">${tp??'—'}</bdi>، Ts=<bdi dir="ltr">${ts??'—'}</bdi>${r?'، γ=<bdi dir="ltr">'+r+'</bdi>':''}</span>`;
+  ['#mf_p','#mf_s','#mf_r'].forEach(i=>$(i).value='');$('#mf_z').value=nextManualDepth();
+  renderAll();scheduleSave();$('#mf_p').focus()}
+$('#mfOk').onclick=mfRegister;
+[['#mf_z','#mf_p'],['#mf_p','#mf_s'],['#mf_s','#mf_r']].forEach(([a,b])=>$(a).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(b).focus()}}));
+$('#mf_r').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mfRegister()}});
+$('#mnGen').onclick=()=>{const D=+S.proj.depth||30;for(let z=0;z<=D+1e-9;z+=2)(S.picks[z]=S.picks[z]||{});renderAll();scheduleSave()};
+$('#mnApply').onclick=()=>{let n=0;for(const ln of $('#mnPaste').value.split(/\r?\n/)){const p=ln.trim().split(/[\s,;\t]+/).map(x=>x===''?NaN:parseFloat(x.replace(',','.')));if(p.length>=3&&isFinite(p[0])){if(addManual(p[0],p[1],p[2],p[3]))n++}}
+  if(n){$('#mnPaste').value='';renderAll();scheduleSave();toast(n+' ردیف اضافه شد')}else toast('خط معتبری پیدا نشد')};
+$('#r_mode').onchange=e=>{S.mode=e.target.value;renderRes();scheduleSave()};
+$('#r_layers').onchange=e=>{S.layers=e.target.value;renderRes();scheduleSave()};
+$('#r_k').onchange=e=>{S.k=+e.target.value};
+$('#btnSuggest').onclick=()=>{const sg=suggestLayers(+$('#r_k').value);if(!sg){toast('داده کافی نیست (حداقل ۶ عمق)');return}S.layers=sg.layers.join(',');renderRes();scheduleSave();toast(sg.physical?'مرزها پیشنهاد شد':'هشدار: هیچ لایه‌بندی کاملاً معقول پیدا نشد')};
+$('#btnSaveCharts').onclick=async()=>{const bs=await chartBlobs();if(!bs.length){toast('داده کافی نیست');return}
+  if(bs.length&&navigator.canShare){try{const fs=bs.map(b=>new File([b.blob],b.name,{type:'image/png'}));if(navigator.canShare({files:fs})){await navigator.share({files:fs});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  bs.forEach((b,i)=>setTimeout(()=>download(b.name,b.blob),i*400))};
+$('#qcPrev').onclick=()=>{qcPage=Math.max(0,qcPage-1);renderQC()};$('#qcNext').onclick=()=>{qcPage=Math.min(qcPages()-1,qcPage+1);renderQC()};
+$('#btnSaveQC').onclick=()=>{const cv=document.createElement('canvas');drawQCA4(cv,qcPage);cv.toBlob(b=>shareOrDownload('QC_A4_page'+(qcPage+1)+'.png',b),'image/png')};
+$('#btnSaveQCall').onclick=async()=>{const bs=[];for(let q=0;q<qcPages();q++){const cv=document.createElement('canvas');drawQCA4(cv,q);bs.push(await new Promise(r=>cv.toBlob(r,'image/png')))}
+  if(navigator.canShare){try{const fs=bs.map((b,i)=>new File([b],'QC_A4_page'+(i+1)+'.png',{type:'image/png'}));if(navigator.canShare({files:fs})){await navigator.share({files:fs});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  bs.forEach((b,i)=>setTimeout(()=>download('QC_A4_page'+(i+1)+'.png',b),i*400))};
+$('#btnQcPdf').onclick=exportQcPdf;
+$('#btnXlsx').onclick=()=>shareOrDownload(safeName()+'_downhole.xlsx',exportXlsx());
+$('#btnCsvPicks').onclick=()=>{const R=compute();const rows=[['Depth','Tp','Ts']];
+  const zs=R.ok?R.D.zs:depths();zs.forEach((z,i)=>rows.push([z,R.ok?R.tp[i]:'',R.ok?R.ts[i]:'']));
+  shareOrDownload(safeName()+'_Tp_Ts.csv',new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}))};
+$('#btnPdf').onclick=exportPdf;$('#sc_sel').onchange=renderSc;$('#sc_pdf').onclick=()=>scPdf(false);$('#sc_pdfAll').onclick=()=>scPdf(true);
+$('#btnSave').onclick=async()=>{if(!S.proj.name){toast('ابتدا نام پروژه را وارد کنید');return}await kvSet('proj:'+S.proj.name,S);await kvSet('current',S);renderSaved();toast('ذخیره شد')};
+$('#savedQ').oninput=()=>renderSaved();
+$('#btnNew').onclick=async()=>{if(await confirmBox('پروژه جدید ساخته شود؟ (پروژه جاری را قبلاً ذخیره کنید)')){S=blank();curZ=null;bindProj();renderAll()}};
+
+$('#splash').onclick=()=>{const e=$('#splash');e.style.opacity=0;setTimeout(()=>e.remove(),500)};setTimeout(()=>{const e=$('#splash');if(e)$('#splash').onclick()},3500);
+(async function init(){
+  setTimeout(initForm,0);
+  const v=await kvGet('current');if(v){S=Object.assign(blank(),v);const zs=depths();curZ=zs[0]??null}
+  bindProj();$('#wP').value=S.wP;$('#wS').value=S.wS;$('#r_k').value=S.k;renderAll();renderSaved();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+window.__app={get S(){return S},compute,scHtml,calcRows,drawQCA4,qcPages,autoAll,suggestLayers,importFiles,go};
+</script>
+</body>
+</html>
