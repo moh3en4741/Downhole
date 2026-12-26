@@ -296,6 +296,33 @@ function parseName(n){
   const m=/(\d+(?:[.,]\d+)?)\s*([VRLvrl])\s*\.(?:txt|sg2|dat)$/i.exec(n.split(/[\\/]/).pop());
   return m?{z:parseFloat(m[1].replace(',','.')),h:m[2].toUpperCase()}:null;
 }
+const baseName=n=>n.split(/[\\/]/).pop();
+const isNumbered=n=>/^\d+\.(sg2|txt|dat)$/i.test(baseName(n));
+function dataKey(buf){const u=new Uint8Array(buf);let h=2166136261>>>0;for(let i=200;i<u.length;i+=7){h^=u[i];h=Math.imul(h,16777619)>>>0}return h+'_'+u.length}
+function noiseShare(tr){ // share of variance in a 45–65 Hz sinusoid (mains) in the strongest channel
+  let best=null,bs=-1;for(const c of tr.ch){let m=0;for(const v of c)m+=v;m/=c.length;let q=0;for(const v of c)q+=(v-m)*(v-m);if(q>bs){bs=q;best={c,m,q}}}
+  if(!(bs>0))return 0;const{c,m,q}=best,N=c.length,dts=tr.dt/1000;let mx=0;
+  for(let f=45;f<=65;f+=0.5){const w=2*Math.PI*f*dts;let re=0,im=0;for(let i=0;i<N;i++){const a=w*i,v=c[i]-m;re+=v*Math.cos(a);im+=v*Math.sin(a)}mx=Math.max(mx,2*(re*re+im*im)/(N*N))}
+  return mx/(q/N)}
+function askSeq(list,dups){return new Promise(res=>{
+  const nt=Math.ceil(list.length/3),a=baseName(list[0].name),b=baseName(list[list.length-1].name);
+  let m=document.getElementById('seqBox');if(m)m.remove();m=document.createElement('div');m.id='seqBox';m.className='modal on';
+  m.innerHTML=`<div class="box"><b>فایل‌های شماره‌دار (${a} تا ${b})</b><div class="muted" style="margin:6px 0">نام فایل‌ها عمق و نوع ضربه ندارد. ${fa(list.length)} فایل = ${fa(nt)} عمق × ۳ ضربه به ترتیب برداشت. ترتیب را مشخص کنید:</div>
+  ${dups?`<div class="note">${fa(dups)} فایل دقیقاً تکراری فایل قبلی است؛ ترتیب سه‌تایی‌ها را به هم می‌زند. اگر ثبت دستگاه تکراری بوده، حذف فایل‌های تکراری را تیک بزنید.</div>`:''}
+  <label>عمق اولین فایل (m)</label><input id="sq_z0" type="number" inputmode="decimal" value="0">
+  <label>فاصله عمق‌ها (m)</label><input id="sq_dz" type="number" inputmode="decimal" value="${nt>20?1:2}">
+  <label>جهت برداشت</label><select id="sq_dir"><option value="1">افزایشی (از سطح به عمق)</option><option value="-1">کاهشی (از عمق به سطح؛ عمق اولین فایل = عمیق‌ترین)</option></select>
+  <label>ترتیب ضربه‌ها در هر عمق</label><select id="sq_ord"><option>VRL</option><option>VLR</option><option>RLV</option><option>LRV</option><option>RVL</option><option>LVR</option></select>
+  ${dups?'<label style="display:block;margin-top:6px"><input type="checkbox" id="sq_dd" style="width:auto"> حذف فایل‌های تکراری</label>':''}
+  <div class="btns" style="margin-top:10px"><button class="b" id="sq_ok">تأیید و خواندن</button><button class="b alt" id="sq_no">انصراف</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#sq_no').onclick=()=>{m.remove();res(null)};
+  m.querySelector('#sq_ok').onclick=()=>{
+    const z0=+m.querySelector('#sq_z0').value||0,dz=+m.querySelector('#sq_dz').value||1,dir=+m.querySelector('#sq_dir').value,ord=m.querySelector('#sq_ord').value,dd=m.querySelector('#sq_dd')&&m.querySelector('#sq_dd').checked;
+    let L=list;if(dd){const seen=new Set();L=list.filter(x=>{const k=dataKey(x.data);if(seen.has(k))return false;seen.add(k);return true})}
+    const n2=Math.ceil(L.length/3),mp=new Map();
+    L.forEach((it,i)=>{const d=Math.floor(i/3);mp.set(it,{z:Math.round((dir>0?z0+dz*d:z0-dz*d)*100)/100,h:ord[i%3]})});
+    m.remove();res(mp)}})}
 function parseText(txt,dt){
   const lines=txt.split(/\r?\n/);const cols=[[],[],[]];let nc=0;
   for(const ln of lines){const p=ln.trim().split(/[\s,;]+/);if(!p[0])continue;
@@ -320,7 +347,7 @@ function parseSEG2(buf){
     let p=t+32,end=t+bs,desc=1,chn=i+1;
     while(p+2<=end){const L=dv.getUint16(p,true);if(L===0)break;
       let s='';for(let k=2;k<L&&p+k<end;k++){const c=dv.getUint8(p+k);if(c===0)break;s+=String.fromCharCode(c)}
-      const m=/^(\w+)\s+(.*)$/.exec(s);if(m){if(m[1]==='DESCALING_FACTOR')desc=parseFloat(m[2]);if(m[1]==='SAMPLE_INTERVAL'&&dt==null)dt=parseFloat(m[2])*1000;if(m[1]==='CHANNEL_NUMBER')chn=parseInt(m[2])}
+      s=s.replace(/[\r\n\s]+$/,'');const m=/^(\w+)\s+(.*)$/.exec(s);if(m){if(m[1]==='DESCALING_FACTOR')desc=parseFloat(m[2]);if(m[1]==='SAMPLE_INTERVAL'&&dt==null)dt=parseFloat(m[2])*1000;if(m[1]==='CHANNEL_NUMBER')chn=parseInt(m[2])}
       p+=L}
     const d0=t+bs,a=new Float64Array(ns);
     for(let k=0;k<ns;k++){
@@ -362,10 +389,12 @@ async function importFiles(files){
     if(/\.zip$/i.test(f.name)){try{(await readZip(buf)).forEach(x=>items.push(x))}catch(e){bad++}}
     else items.push({name:f.name,data:buf});
   }
-  let ok=0,skip=[],fmt={txt:0,sg2:0};
-  const hasSG=items.some(x=>/\.sg2$/i.test(x.name));
+  let ok=0,skip=[],fmt={txt:0,sg2:0},noisy=0;
+  const numbered=items.filter(x=>!parseName(x.name)&&isNumbered(x.name)).sort((a,b)=>parseInt(baseName(a.name))-parseInt(baseName(b.name)));
+  let seqMap=null,dups=0;
+  if(numbered.length>=3){const seen=new Set();numbered.forEach(x=>{const k=dataKey(x.data);if(seen.has(k))dups++;else seen.add(k)});seqMap=await askSeq(numbered,dups)}
   for(const it of items){
-    const pn=parseName(it.name);if(!pn){if(/\.(txt|sg2)$/i.test(it.name))skip.push(it.name);continue}
+    const pn=parseName(it.name)||(seqMap&&seqMap.get(it));if(!pn){if(/\.(txt|sg2)$/i.test(it.name))skip.push(it.name);continue}
     try{
       const isSG=/\.sg2$/i.test(it.name)||new DataView(it.data).getUint16(0,true)===0x3a55;
       // if both txt and sg2 provided for same trace, keep txt unless missing
@@ -375,11 +404,12 @@ async function importFiles(files){
       const k=key(pn.z,pn.h);
       if(S.traces[k]&&isSG&&!(/\.sg2$/i.test(it.name)&&S.traces[k].src==='txt'&&false)){/* replace */}
       S.traces[k]={ch:tr.ch,dt:tr.dt,src:isSG?'sg2':'txt',name:it.name};
+      if(noiseShare(tr)>0.3)noisy++;
       ok++;
     }catch(e){bad++;skip.push(it.name+' ('+e.message+')')}
   }
   const zs=depths();if(zs.length&&(curZ==null||!zs.includes(curZ)))curZ=zs[0];
-  $('#impStatus').innerHTML=`<span class="tag ok">${fa(ok)} فایل خوانده شد</span> `+(skip.length?`<span class="tag bad">${fa(skip.length)} فایل رد شد</span><div class="muted">${skip.slice(0,6).join('، ')}</div>`:'')+`<div class="muted">TXT: ${fa(fmt.txt)} | SG2: ${fa(fmt.sg2)}</div>`;
+  $('#impStatus').innerHTML=`<span class="tag ok">${fa(ok)} فایل خوانده شد</span> `+(skip.length?`<span class="tag bad">${fa(skip.length)} فایل رد شد</span><div class="muted">${skip.slice(0,6).join('، ')}</div>`:'')+`<div class="muted">TXT: ${fa(fmt.txt)} | SG2: ${fa(fmt.sg2)}</div>`+(noisy?`<div class="rem"><b>هشدار کیفیت:</b> در ${fa(noisy)} از ${fa(ok)} ردلرزه یک نوسان ۴۵ تا ۶۵ هرتزی (نویز برق) بیش از ۳۰٪ انرژی را دارد و احتمالاً ضربه‌ی چکش دیده نمی‌شود. پیش از برداشت، ردلرزه‌ها را در تب «برداشت» ببینید یا در صورت نیاز برداشت را تکرار کنید.</div>`:'');
   if(ok){toast('فایل‌ها بارگذاری شد');autoAll(true);}
   renderAll();scheduleSave();
 }
@@ -1147,7 +1177,7 @@ $('#r_rhoavg').onchange=e=>{const v=normRho(e.target.value);if(v){S.proj.rho=v;$
 const fixDigits=t=>String(t).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[٫]/g,'.').replace(/[،؛]/g,',');
 document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.type==='text'&&!['p_name','p_loc','p_client','p_date','p_water','p_job','savedQ'].includes(t.id)){const v=fixDigits(t.value);if(v!==t.value)t.value=v}},true);
 const fv=id=>{const v=fixDigits($(id).value).trim();return v===''?null:parseFloat(v.replace(',','.'))};
-function nextManualDepth(){const zs=depths();if(zs.length>=2)return zs[zs.length-1]+(zs[zs.length-1]-zs[zs.length-2]);if(zs.length===1)return zs[0]+2;return 0}
+function nextManualDepth(){const zs=depths();return zs.length?zs[zs.length-1]+2:0}
 function initForm(){if($('#mf_z').value==='')$('#mf_z').value=nextManualDepth()}
 function mfRegister(){const z=fv('#mf_z'),tp=fv('#mf_p'),ts=fv('#mf_s'),r=fv('#mf_r');
   if(z==null||!isFinite(z)||z<0){toast('عمق را وارد کنید');$('#mf_z').focus();return}
